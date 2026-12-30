@@ -4,6 +4,8 @@ Un reproductor como los que en el 2000 imaginaban para el futuro. Pegas un enlac
 
 ![El aparato de cromo moviéndose por la pantalla: el líquido se vuelca, salpica y vuelve a su sitio](docs/gotele.webp)
 
+**[Pruébalo en su web](https://er0y0.github.io/gotele-sound-system/)**, sin descargar nada: está colgado de una pared de gotelé y funciona, con canciones inventadas.
+
 **[Descargar para Windows](https://github.com/ER0Y0/gotele-sound-system/releases/latest)** (296 MB, sin instalador y sin cuentas)
 
 *[Read this in English](#in-english)*
