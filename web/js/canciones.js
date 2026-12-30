@@ -232,7 +232,7 @@ export function canciones(geo, liquido, ventana) {
   };
 
   /* ---------- ajustes ---------- */
-  const elegir = async (campo, b, fin) => { b.setAttribute('aria-disabled', true); aviso('Elige la carpeta en la ventana de Windows que se ha abierto.', {ms: 60000}); try { const {path} = await manda('pick', {start: campo.value || estado.config?.music || ''}); calla(); if (path) { campo.value = path; await fin(path); } } catch (x) { aviso(x.message, {mal: true}); } b.setAttribute('aria-disabled', false); };
+  const elegir = async (campo, b, fin) => { b.setAttribute('aria-disabled', true); aviso('Elige la carpeta en la ventana que se ha abierto.', {ms: 60000}); try { const {path} = await manda('pick', {start: campo.value || estado.config?.music || ''}); calla(); if (path) { campo.value = path; await fin(path); } } catch (x) { aviso(x.message, {mal: true}); } b.setAttribute('aria-disabled', false); };
   VISTAS.ajustes = () => {
     const c = el('div', {clase: 'cuerpo'}), nodo = el('div', {}, cabeza('Ajustes', el('p', {textContent: 'Se guardan solos'})), c, pie(boton('Hecho', () => vuelve()))), k = estado.config || {}; const sel = {};
     const guarda = async (d, deshaz) => { try { await configura(d); return true; } catch (x) { aviso(x.message, {mal: true, ms: 8000}); deshaz?.(); return false; } };

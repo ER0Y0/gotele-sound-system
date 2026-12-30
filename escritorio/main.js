@@ -5,7 +5,9 @@ const path = require('path'), fs = require('fs');
 
 const RATIO = 1200 / 750, WIDTHS = {pequeno: 960, mediano: 1200, grande: 1500};
 const HOME = path.join(process.resourcesPath, 'programa');
-const DATA = process.env.MUSICA_DATA || path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'Gota');  // the first name: kept so nobody loses their library
+const LINUX = process.platform === 'linux';
+const DATA = process.env.MUSICA_DATA || (LINUX ? path.join(process.env.XDG_DATA_HOME || path.join(app.getPath('home'), '.local/share'), 'gotele-sound-system')
+  : path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'Gota'));  // the first name: kept so nobody loses their library
 const MEMORY = path.join(DATA, 'ventana.json');
 let win, server, url = process.env.GOTA_URL, drag, memory = {size: 'mediano'};
 
@@ -16,8 +18,8 @@ const remember = () => { try { fs.mkdirSync(DATA, {recursive: true}); fs.writeFi
 
 function startServer() {
   return new Promise((done, fail) => {
-    server = spawn(path.join(HOME, 'python', 'python.exe'), [path.join(HOME, 'launch.py')],
-      {cwd: HOME, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'], env: {...process.env, GOTA_HIJO: '1', PYTHONUTF8: '1'}});
+    server = spawn(path.join(HOME, 'python', LINUX ? 'bin/python3' : 'python.exe'), [path.join(HOME, 'launch.py')],
+      {cwd: HOME, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'], env: {...process.env, GOTA_HIJO: '1', PYTHONUTF8: '1', MUSICA_DATA: DATA}});
     let text = '';
     server.stdout.on('data', d => {
       text += d;
@@ -64,7 +66,17 @@ async function open() {
 }
 
 const mine = fn => (e, ...args) => { if (win && e.sender === win.webContents) return fn(...args); };
-ipcMain.on('atravesar', mine(on => win.setIgnoreMouseEvents(!!on, {forward: true})));
+// Linux cannot let the mouse through and still follow it, so there the window is cut to the shape of the device
+let shape = [];
+const cut = () => {
+  if (!LINUX || !shape.length) return; const k = win.getBounds().width / 600;
+  win.setShape(shape.map(([x, y, w, h]) => { const l = Math.floor(x * k), t = Math.floor(y * k); return {x: l, y: t, width: Math.ceil((x + w) * k) - l, height: Math.ceil((y + h) * k) - t}; }));
+};
+ipcMain.on('forma', mine(rects => {
+  if (!Array.isArray(rects) || rects.length > 20000 || !rects.every(r => Array.isArray(r) && r.length === 4 && r.every(Number.isFinite))) return;
+  shape = rects; cut();
+}));
+ipcMain.on('atravesar', mine(on => LINUX || win.setIgnoreMouseEvents(!!on, {forward: true})));
 ipcMain.on('arrastrar', mine(on => {
   clearInterval(drag);
   if (on) {
@@ -81,7 +93,7 @@ ipcMain.on('delante', mine(on => { memory.top = !!on; win.setAlwaysOnTop(!!on); 
 ipcMain.on('progreso', mine(v => win.setProgressBar(typeof v === 'number' && v >= 0 ? Math.min(v, 1) : -1)));
 ipcMain.on('tamano', mine(size => {
   if (!WIDTHS[size]) return;
-  memory.size = size; win.setBounds(bounds(size, win.getBounds())); memory.bounds = win.getBounds(); remember();
+  memory.size = size; win.setBounds(bounds(size, win.getBounds())); cut(); memory.bounds = win.getBounds(); remember();
 }));
 ipcMain.handle('portapapeles', mine(() => clipboard.readText().slice(0, 200000)));
 ipcMain.handle('ventana', mine(() => ({size: memory.size, top: !!memory.top})));

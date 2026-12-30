@@ -4,9 +4,9 @@ Un reproductor como los que en el 2000 imaginaban para el futuro. Pegas un enlac
 
 ![El aparato de cromo moviéndose por la pantalla: el líquido se vuelca, salpica y vuelve a su sitio](docs/gotele.webp)
 
-**[Pruébalo en su web](https://er0y0.github.io/gotele-sound-system/)**, sin descargar nada: está colgado de una pared de gotelé y funciona, con canciones inventadas.
-
 **[Descargar para Windows](https://github.com/ER0Y0/gotele-sound-system/releases/latest)** (296 MB, sin instalador y sin cuentas)
+
+**[Descargar para Ubuntu y Debian](https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Linux.deb)** (268 MB, beta)
 
 *[Read this in English](#in-english)*
 
@@ -42,11 +42,30 @@ El nombre viene del gotelé, la pintura a gotas de tantas paredes españolas. Y 
 
 ## Cómo se usa
 
+### En Windows
+
 1. Descarga el `.zip` desde [Releases](https://github.com/ER0Y0/gotele-sound-system/releases/latest).
 2. Haz clic derecho en él y elige **Extraer todo**. No lo abras desde dentro del `.zip`.
 3. En la carpeta extraída, abre **Gotele Sound System**.
 4. Si Windows muestra «Windows protegió su PC», pulsa **Más información** y **Ejecutar de todas formas**. Sale porque el programa no tiene una firma de pago.
 5. Elige tu carpeta de música, copia un enlace de YouTube y pulsa **Pegar enlace**.
+
+### En Ubuntu y Debian (beta)
+
+Para ordenadores de 64 bits (x86), con Ubuntu 22.04 o Debian 12 en adelante.
+
+1. Descarga [`Gotele-Sound-System-Linux.deb`](https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Linux.deb).
+2. Abre una terminal en la carpeta donde lo has descargado y escribe:
+
+   ```bash
+   sudo apt install ./Gotele-Sound-System-Linux.deb
+   ```
+
+3. Abre **Gotele Sound System** desde el menú de aplicaciones.
+
+Para quitarlo: `sudo apt remove gotele-sound-system`. Tu música no se toca.
+
+### En los dos
 
 Las playlists tienen que ser públicas o «No listadas». El aparato se mueve arrastrándolo por el cromo.
 
@@ -65,7 +84,7 @@ uv run dev/demo.py     # y abre http://127.0.0.1:8790
 uv run pytest          # las pruebas
 ```
 
-El programa de Windows se monta con [`windows/empaquetar.sh`](windows/empaquetar.sh).
+El programa de Windows se monta con [`windows/empaquetar.sh`](windows/empaquetar.sh), y el paquete de Ubuntu y Debian con [`linux/empaquetar.sh`](linux/empaquetar.sh).
 
 ## Uso responsable
 
@@ -81,6 +100,6 @@ El código de este repositorio tiene [licencia MIT](LICENSE).
 
 ## In English
 
-Gotele Sound System is a Windows music player shaped like the future people imagined around 2000: liquid chrome, glass and lime green fluid. Paste links to songs or whole playlists from YouTube or YouTube Music, and it saves them as MP3, M4A or MP4 and plays them. If a video is gone, it looks for the same song in another one. The fluid shows what is going on: jars fill up as playlists download, the big lens ripples with the music, and everything sloshes when you drag the window.
+Gotele Sound System is a music player for Windows, Ubuntu and Debian shaped like the future people imagined around 2000: liquid chrome, glass and lime green fluid. Paste links to songs or whole playlists from YouTube or YouTube Music, and it saves them as MP3, M4A or MP4 and plays them. If a video is gone, it looks for the same song in another one. The fluid shows what is going on: jars fill up as playlists download, the big lens ripples with the music, and everything sloshes when you drag the window.
 
-[Download the latest version](https://github.com/ER0Y0/gotele-sound-system/releases/latest), extract the whole `.zip` and open **Gotele Sound System**. The interface is in Spanish. For personal use, with music you have the right to download. Not affiliated with YouTube or Google.
+[Download the latest version](https://github.com/ER0Y0/gotele-sound-system/releases/latest), extract the whole `.zip` and open **Gotele Sound System**. On Ubuntu 22.04+ or Debian 12+ (64-bit, beta), get the [`.deb`](https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Linux.deb) and run `sudo apt install ./Gotele-Sound-System-Linux.deb`. The interface is in Spanish. For personal use, with music you have the right to download. Not affiliated with YouTube or Google.

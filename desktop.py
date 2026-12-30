@@ -8,7 +8,8 @@ import webbrowser
 from pathlib import Path
 
 NATIVE = os.name == "nt"
-WSL = not NATIVE and "microsoft" in os.uname().release.lower()
+# GOTA_HIJO: started by its own window, so an installed Linux package is plain Linux even inside WSL
+WSL = not NATIVE and not os.environ.get("GOTA_HIJO") and "microsoft" in os.uname().release.lower()
 WINDOWS_PATHS = NATIVE or WSL
 HIDDEN = {"creationflags": subprocess.CREATE_NO_WINDOW} if NATIVE else {}
 SYSTEM = "/mnt/c/Windows/" if WSL else os.environ.get("SystemRoot", r"C:\Windows") + "\\"
@@ -51,6 +52,10 @@ def music_folder():
                 return Path(os.path.expandvars(winreg.QueryValueEx(k, "My Music")[0]))
         except OSError:
             pass
+    elif not WSL and shutil.which("xdg-user-dir"):  # «Música», «Musik»…
+        text = subprocess.run(["xdg-user-dir", "MUSIC"], capture_output=True, text=True).stdout.strip()
+        if text.startswith("/") and Path(text) != Path.home():
+            return Path(text)
     return Path.home() / "Music"
 
 
@@ -71,9 +76,17 @@ def open_browser(url):
 
 
 def pick_folder(start, title):
-    """Show the Windows folder dialog; return the chosen path, or None if it was closed."""
+    """Show the system's folder dialog; return the chosen path, or None if it was closed."""
     if not WINDOWS_PATHS:
-        raise ValueError("Escribe la ruta a mano.")
+        start = start if Path(start).is_dir() and Path(start).is_absolute() else str(Path.home())
+        if tool := shutil.which("zenity"):
+            command = [tool, "--file-selection", "--directory", f"--title={title}", f"--filename={start}/"]
+        elif tool := shutil.which("kdialog"):
+            command = [tool, "--title", title, "--getexistingdirectory", start]
+        else:
+            raise ValueError("Escribe la ruta a mano.")
+        out = subprocess.run(command, capture_output=True, text=True, timeout=600)
+        return (out.stdout.rstrip("\n") or None) if out.returncode == 0 else None
     # Never as readable text: PowerShell also ends a string at a curly quote, and the rest would run as an order
     quote = lambda s: f"[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('{base64.b64encode(str(s).encode()).decode()}'))"
     script = f"""

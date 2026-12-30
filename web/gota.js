@@ -27,7 +27,9 @@ addEventListener('focus', () => dormido() && !document.hidden && duerme(false));
 E?.alMinimizar?.(si => duerme(si));                      // por si la ventana llega a avisar
 
 /* ---------- capas de la piel ---------- */
-capa('cuerpo.webp').then(i => { if (!i) return; $('#cuerpo').src = i.src; ventana.silueta = new Silueta(i, ['cerrar', 'minimizar', 'bola'].map(k => geo.piezas[k]).filter(Boolean)); });
+capa('cuerpo.webp').then(i => { if (!i) return; $('#cuerpo').src = i.src; ventana.silueta = new Silueta(i, ['cerrar', 'minimizar', 'bola'].map(k => geo.piezas[k]).filter(Boolean)); recorta(); });
+function recorta() { if (E?.forma && ventana.silueta) E.forma(ventana.silueta.rectangulos(!$('#grande').hidden)); }
+if (E?.forma) new MutationObserver(recorta).observe($('#grande'), {attributes: true, attributeFilter: ['hidden']});
 capa('brillo.webp').then(i => { if (i) $('#brillo').src = i.src; else $('#brillo').remove(); });
 capa('luz.webp').then(i => { if (i) $('#luz').style.backgroundImage = `url(${i.src})`; });
 

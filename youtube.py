@@ -13,6 +13,7 @@ from yt_dlp.postprocessor.common import PostProcessor
 from core import explain_error, nice_name, safe_name
 from engine import Blocked
 from match import best
+import desktop
 from desktop import free_space
 from settings import DATA, ROOT
 
@@ -36,7 +37,7 @@ def find_node():
 
 def runtimes():
     # yt-dlp needs one of these to understand YouTube's pages
-    deno = ROOT / "bin" / "deno.exe"
+    deno = ROOT / "bin" / ("deno.exe" if desktop.NATIVE else "deno")
     if deno.exists():
         return {"deno": {"path": str(deno)}}
     return {"node": {"path": find_node()}, "deno": {}}

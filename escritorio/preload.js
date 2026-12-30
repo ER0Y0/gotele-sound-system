@@ -1,6 +1,7 @@
 const {contextBridge, ipcRenderer} = require('electron');
 contextBridge.exposeInMainWorld('escritorio', {
   atravesar: on => ipcRenderer.send('atravesar', on),   // true: the mouse goes through to whatever is behind
+  forma: process.platform === 'linux' ? rects => ipcRenderer.send('forma', rects) : null,      // where there is device, in a 600x375 grid
   arrastrar: on => ipcRenderer.send('arrastrar', on),   // true on press, false on release
   minimizar: () => ipcRenderer.send('minimizar'),
   cerrar: () => ipcRenderer.send('cerrar'),

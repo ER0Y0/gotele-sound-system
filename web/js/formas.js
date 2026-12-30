@@ -78,5 +78,11 @@ export class Silueta {
     const d = g.getImageData(0, 0, 600, 375).data; this.a = new Uint8Array(600 * 375);
     for (let i = 0; i < this.a.length; i++) this.a[i] = d[i * 4 + 3] > 60 ? 1 : 0;
   }
+  /** La misma forma en rectángulos [x, y, ancho, alto], con una celda de margen para no morder el borde. */
+  rectangulos(entero) {
+    const {a} = this, fuera = [], hay = (i, j) => entero && i >= 40 && i < 560 && j >= 43 && j < 337 || [-1, 0, 1].some(y => j + y >= 0 && j + y < 375 && [-1, 0, 1].some(x => i + x >= 0 && i + x < 600 && a[(j + y) * 600 + i + x])); let antes = new Map();
+    for (let j = 0; j < 375; j++) { const fila = new Map(); for (let i = 0; i < 600; i++) { if (!hay(i, j)) continue; const x = i; while (i < 600 && hay(i, j)) i++; const k = x + '|' + i, r = antes.get(k) || [x, j, i - x, 0]; if (!r[3]) fuera.push(r); r[3]++; fila.set(k, r); } antes = fila; }
+    return fuera;
+  }
   dentro(x, y) { const i = Math.floor(x / 4), j = Math.floor(y / 4); return i >= 0 && j >= 0 && i < 600 && j < 375 && this.a[j * 600 + i] === 1; }
 }
