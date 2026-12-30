@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gotele Sound System</title>
+<meta name="description" content="Un reproductor de cromo líquido que descarga y reproduce tu música de YouTube, como los que en el 2000 imaginaban para el futuro. Para Windows, gratis.">
+<meta name="theme-color" content="#cfc8bb">
+<meta property="og:title" content="Gotele Sound System"><meta property="og:description" content="Esta pared suena. Un reproductor de cromo líquido para tu música.">
+<meta property="og:type" content="website"><meta property="og:image" content="https://er0y0.github.io/gotele-sound-system/portada.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="aparato/piel/gotita.webp">
+<link rel="preload" href="fuentes/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<canvas id="pared" aria-hidden="true"></canvas>
+<div id="colgado" aria-label="Gotele Sound System, el de verdad, con canciones inventadas"><img id="sombra" src="sombra.webp" alt=""><img id="quieto" src="quieto.webp" alt=""><iframe id="aparato" title="Gotele Sound System en marcha" allow="autoplay" ></iframe><button id="coge">Tócalo</button></div>
+<button id="suelta" hidden>Volver a la pared</button>
+<canvas id="agua" aria-hidden="true"></canvas>
+
+<header>
+  <a class="marca" href="#arriba">Gotele Sound System</a>
+  <nav><a href="https://github.com/ER0Y0/gotele-sound-system">Ver en GitHub</a><a class="gel" href="https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Windows.zip">Descargar</a></nav>
+</header>
+
+<main>
+  <section id="arriba" data-x=".56" data-y=".57" data-w=".62">
+    <h1>Esta pared<br>suena</h1>
+    <div class="papel cinta" id="que"><p>El gotelé de toda la vida, pero líquido. Un reproductor para Windows que descarga tu música de YouTube y la hace sonar. <b id="toca">Tócalo: está vivo.</b></p></div>
+    <button id="llave" aria-pressed="true" aria-label="Luz de la habitación"><i></i></button>
+    <p class="papel posit" id="prueba"><b>Está vivo.</b> Dale al play, arrástralo o pulsa «Pegar enlace».</p>
+  </section>
+
+  <section data-x=".71" data-y=".5" data-w=".5" class="izq">
+    <article class="papel cinta"><h2>Pega lo que quieras</h2><p>Una canción, una playlist entera o un montón de enlaces de golpe. Los guarda en tu carpeta de música en MP3, M4A o vídeo MP4, con su título, su artista y su portada.</p></article>
+  </section>
+
+  <section data-x=".29" data-y=".5" data-w=".5" class="der">
+    <article class="papel cartel"><h2>Se busca</h2><p class="grande">La misma canción</p><p>Si un vídeo ya no existe, la busca en otro. Compara título, artista y duración, y descarta directos, karaokes y remezclas. Si no hay ninguna igual, te lo dice.</p><div class="tiras" aria-hidden="true"><i>La tengo yo</i><i>La tengo yo</i><i>La tengo yo</i><i class="rota"></i><i>La tengo yo</i><i>La tengo yo</i><i>La tengo yo</i><i>La tengo yo</i></div></article>
+  </section>
+
+  <section data-x=".72" data-y=".48" data-w=".46" class="izq">
+    <article class="cuadro"><div><h2>De cuando el futuro era redondo</h2><p>Alrededor del año 2000, los reproductores de música tenían formas imposibles y flotaban sobre el escritorio. Este recupera aquello: el cromo del futurismo Y2K y el agua, el cristal y las burbujas del Frutiger Aero.</p><p>El nombre viene del gotelé. Y de las gotas, claro.</p></div></article>
+  </section>
+
+  <section id="caida" data-x=".5" data-y=".45" data-w=".56"></section>
+
+  <section class="hondo izq" data-x=".72" data-y=".42" data-w=".5">
+    <div><h2>El líquido te lo cuenta</h2>
+    <dl><dt>Las playlists son frascos</dt><dd>Se llenan según las canciones que ya tienes.</dd><dt>La lente grande es un depósito</dt><dd>Sube con cada descarga y ondea con la música.</dd><dt>El volumen también</dt><dd>Lima cuando está lleno, azul cuando se vacía.</dd></dl></div>
+  </section>
+
+  <section class="hondo der" data-x=".28" data-y=".42" data-w=".48">
+    <div><h2>Para llevártelo</h2>
+    <ol><li>Descarga el .zip y elige «Extraer todo».</li><li>Abre «Gotele Sound System» en la carpeta extraída.</li><li>Si Windows avisa, pulsa «Más información» y «Ejecutar de todas formas». Sale porque el programa no tiene una firma de pago.</li><li>Elige tu carpeta de música y pega tu primer enlace.</li></ol></div>
+  </section>
+
+  <section class="hondo" id="fondo" data-x=".5" data-y=".25" data-w=".36">
+    <a class="burbuja" href="https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Windows.zip"><b>Descargar</b><span>para Windows</span><small>296 MB, gratis</small></a>
+    <footer>
+      <p>Hecho por Eric. <a href="https://github.com/ER0Y0/gotele-sound-system">El código está en GitHub</a>, con licencia MIT. Por dentro lleva <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a>, <a href="https://ffmpeg.org">FFmpeg</a>, <a href="https://deno.com">Deno</a>, <a href="https://www.electronjs.org">Electron</a> y <a href="https://www.python.org">Python</a>.</p>
+      <p>Es un proyecto personal, sin relación con YouTube ni con Google, cuyas condiciones no permiten, en general, descargar su contenido. Úsalo con música que tengas derecho a descargar. Las canciones de esta página son inventadas y las descargas, simuladas.</p>
+    </footer>
+  </section>
+</main>
+<script type="module" src="web.js"></script>
+</body>
+</html>
