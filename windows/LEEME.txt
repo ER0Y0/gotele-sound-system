@@ -1,0 +1,26 @@
+GOTELE SOUND SYSTEM
+Descarga canciones, vídeos y playlists de YouTube y YouTube Music, y los reproduce.
+
+CÓMO EMPEZAR
+1. Haz clic derecho en el .zip y elige «Extraer todo». No lo abras desde dentro del .zip.
+2. En la carpeta extraída, haz doble clic en «Gotele Sound System».
+3. Si Windows muestra «Windows protegió su PC», pulsa «Más información» y «Ejecutar de todas formas».
+   Sale porque el programa no tiene una firma de pago.
+4. La primera vez, elige tu carpeta de música.
+5. Copia uno o muchos enlaces de YouTube y pulsa «Pegar enlace».
+
+CONVIENE SABER
+- Se mueve arrastrando el cromo.
+- Las playlists tienen que ser públicas o «No listadas». No hace falta tu cuenta de Google.
+- Si un vídeo ya no está en YouTube, busca la misma canción en otro y la descarga. Si no la encuentra, te avisa.
+- Al cerrarlo se paran la música y las descargas. Podrás seguir donde iban.
+- No separes los archivos de esta carpeta: «Gotele Sound System» los necesita.
+- Tu configuración se guarda en %LOCALAPPDATA%\Gota. Para desinstalar, cierra el programa y borra esa carpeta y esta.
+- Úsalo para tu uso personal. Las condiciones de YouTube no permiten, en general, descargar así.
+
+PROGRAMAS INCLUIDOS
+yt-dlp (Unlicense)   https://github.com/yt-dlp/yt-dlp
+FFmpeg (GPL)         https://github.com/yt-dlp/FFmpeg-Builds (código y versiones)
+Deno (MIT)           https://github.com/denoland/deno
+Python (PSF)         https://www.python.org
+Electron (MIT)       https://github.com/electron/electron

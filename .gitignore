@@ -1,0 +1,10 @@
+.venv
+bin
+data/
+dist/
+__pycache__/
+*.npz
+*.exr
+.pytest_cache/
+dev/muestras
+piel3d/cache/

@@ -1,0 +1,14 @@
+const {contextBridge, ipcRenderer} = require('electron');
+contextBridge.exposeInMainWorld('escritorio', {
+  atravesar: on => ipcRenderer.send('atravesar', on),   // true: the mouse goes through to whatever is behind
+  arrastrar: on => ipcRenderer.send('arrastrar', on),   // true on press, false on release
+  minimizar: () => ipcRenderer.send('minimizar'),
+  cerrar: () => ipcRenderer.send('cerrar'),
+  delante: on => ipcRenderer.send('delante', on),       // always on top
+  progreso: v => ipcRenderer.send('progreso', v),       // 0..1 on the taskbar, -1 hides it
+  tamano: size => ipcRenderer.send('tamano', size),     // pequeno | mediano | grande
+  portapapeles: () => ipcRenderer.invoke('portapapeles'),
+  ventana: () => ipcRenderer.invoke('ventana'),
+  alMinimizar: fn => ipcRenderer.on('oculta', (_, si) => fn(si)),
+  alCaer: fn => ipcRenderer.on('caido', () => fn()),
+});

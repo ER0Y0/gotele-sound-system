@@ -1,0 +1,84 @@
+# Gotele Sound System
+
+Un reproductor como los que en el 2000 imaginaban para el futuro. Pegas un enlace, el líquido sube y la canción ya es tuya, en tu ordenador.
+
+![El aparato de cromo moviéndose por la pantalla: el líquido se vuelca, salpica y vuelve a su sitio](docs/gotele.webp)
+
+**[Descargar para Windows](https://github.com/ER0Y0/gotele-sound-system/releases/latest)** (296 MB, sin instalador y sin cuentas)
+
+*[Read this in English](#in-english)*
+
+## Qué hace
+
+Descarga canciones, vídeos y playlists de YouTube y YouTube Music, los guarda en tu carpeta de música y los reproduce.
+
+- **Pega lo que quieras.** Una canción, una playlist entera o un montón de enlaces de golpe.
+- **Elige formato.** MP3, M4A o vídeo MP4.
+- **Si un vídeo ya no existe, busca la misma canción en otro.** Compara título, artista y duración, y descarta directos, karaokes y remezclas. Si no encuentra una igual, te lo dice.
+- **Tus playlists siguen creciendo.** Vuelve a pegar el enlace y baja solo las canciones que falten.
+- **Escúchalo ahí mismo.** Con aleatorio, repetir, búsqueda y vídeo en grande.
+- **Tu música es tuya.** Son archivos normales en tu disco, con su título, su artista y su portada.
+
+## De dónde sale
+
+De cuando el futuro era brillante, redondo y un poco raro.
+
+Alrededor del año 2000, los reproductores de música no eran rectángulos. Tenían formas imposibles, flotaban sobre el escritorio y parecían objetos de una nave. Gotele Sound System recupera esa idea y la mezcla con dos estéticas de la época: el **futurismo Y2K**, con su cromo líquido, y el **Frutiger Aero**, con sus cristales, su agua y sus burbujas.
+
+Aquí el líquido no es un adorno, sino la forma de contarte las cosas:
+
+- Cada playlist es un frasco, y se llena según las canciones que ya tienes.
+- La lente grande sube con cada descarga y ondea con la música.
+- El volumen es otro depósito: verde cuando está lleno, azul cuando se vacía.
+- Si arrastras el aparato, todo lo de dentro se vuelca y salpica.
+
+El nombre viene del gotelé, la pintura a gotas de tantas paredes españolas. Y de las gotas, claro.
+
+![Gotele Sound System reproduciendo una canción, con las playlists a la izquierda y las canciones a la derecha](docs/aparato.webp)
+
+*Las canciones y los artistas de las imágenes son inventados.*
+
+## Cómo se usa
+
+1. Descarga el `.zip` desde [Releases](https://github.com/ER0Y0/gotele-sound-system/releases/latest).
+2. Haz clic derecho en él y elige **Extraer todo**. No lo abras desde dentro del `.zip`.
+3. En la carpeta extraída, abre **Gotele Sound System**.
+4. Si Windows muestra «Windows protegió su PC», pulsa **Más información** y **Ejecutar de todas formas**. Sale porque el programa no tiene una firma de pago.
+5. Elige tu carpeta de música, copia un enlace de YouTube y pulsa **Pegar enlace**.
+
+Las playlists tienen que ser públicas o «No listadas». El aparato se mueve arrastrándolo por el cromo.
+
+## Cómo está hecho
+
+- **El cromo** es un objeto 3D: su forma se calcula con Python y se renderiza en Blender, con cada botón también hundido e iluminado. Está en [`piel3d/`](piel3d).
+- **El líquido** se simula en directo con WebGL: cada depósito tiene sus propias olas, su inclinación y sus burbujas. Está en [`web/js/liquido.js`](web/js/liquido.js) y [`web/js/sombras.js`](web/js/sombras.js).
+- **La ventana** es de Electron, transparente y sin marco: donde no hay aparato, el clic pasa a lo que tengas detrás.
+- **El motor** es un servidor en Python que solo escucha en tu ordenador. De las descargas se encargan [yt-dlp](https://github.com/yt-dlp/yt-dlp) y [FFmpeg](https://ffmpeg.org).
+
+Para verlo por dentro con descargas de mentira, sin tocar YouTube ni tu música, necesitas [uv](https://docs.astral.sh/uv/) y los programas `ffmpeg` y `ffprobe` dentro de una carpeta `bin/`:
+
+```bash
+uv sync
+uv run dev/demo.py     # y abre http://127.0.0.1:8790
+uv run pytest          # las pruebas
+```
+
+El programa de Windows se monta con [`windows/empaquetar.sh`](windows/empaquetar.sh).
+
+## Uso responsable
+
+Es un proyecto personal, sin relación con YouTube ni con Google. Las condiciones de YouTube no permiten, en general, descargar su contenido. Úsalo para tu uso personal y con música que tengas derecho a descargar, y apoya a los artistas que te gustan.
+
+## Créditos
+
+- [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense), [FFmpeg](https://github.com/yt-dlp/FFmpeg-Builds) (GPL), [Deno](https://github.com/denoland/deno) (MIT), [Electron](https://github.com/electron/electron) (MIT) y [Python](https://www.python.org) (PSF) van incluidos en la descarga.
+- Tipografías [Zen Dots](https://github.com/googlefonts/zen-dots), [K2D](https://github.com/cadsondemak/K2D) y [Kodchasan](https://github.com/cadsondemak/Kodchasan), con licencia SIL Open Font.
+- Idea y dirección de Eric ([@ER0Y0](https://github.com/ER0Y0)). Programado con la ayuda de Claude.
+
+El código de este repositorio tiene [licencia MIT](LICENSE).
+
+## In English
+
+Gotele Sound System is a Windows music player shaped like the future people imagined around 2000: liquid chrome, glass and lime green fluid. Paste links to songs or whole playlists from YouTube or YouTube Music, and it saves them as MP3, M4A or MP4 and plays them. If a video is gone, it looks for the same song in another one. The fluid shows what is going on: jars fill up as playlists download, the big lens ripples with the music, and everything sloshes when you drag the window.
+
+[Download the latest version](https://github.com/ER0Y0/gotele-sound-system/releases/latest), extract the whole `.zip` and open **Gotele Sound System**. The interface is in Spanish. For personal use, with music you have the right to download. Not affiliated with YouTube or Google.

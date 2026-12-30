@@ -1,0 +1,94 @@
+// Gota's window: transparent, frameless, and invisible to the mouse where there is no device.
+const {app, BrowserWindow, ipcMain, screen, clipboard, dialog} = require('electron');
+const {spawn} = require('child_process');
+const path = require('path'), fs = require('fs');
+
+const RATIO = 1200 / 750, WIDTHS = {pequeno: 960, mediano: 1200, grande: 1500};
+const HOME = path.join(process.resourcesPath, 'programa');
+const DATA = process.env.MUSICA_DATA || path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'Gota');  // the first name: kept so nobody loses their library
+const MEMORY = path.join(DATA, 'ventana.json');
+let win, server, url = process.env.GOTA_URL, drag, memory = {size: 'mediano'};
+
+app.setPath('userData', path.join(DATA, 'escritorio'));
+app.setAppUserModelId('gota.descargas.musica');
+try { memory = {...memory, ...JSON.parse(fs.readFileSync(MEMORY, 'utf8'))}; } catch {}
+const remember = () => { try { fs.mkdirSync(DATA, {recursive: true}); fs.writeFileSync(MEMORY, JSON.stringify(memory)); } catch {} };
+
+function startServer() {
+  return new Promise((done, fail) => {
+    server = spawn(path.join(HOME, 'python', 'python.exe'), [path.join(HOME, 'launch.py')],
+      {cwd: HOME, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'], env: {...process.env, GOTA_HIJO: '1', PYTHONUTF8: '1'}});
+    let text = '';
+    server.stdout.on('data', d => {
+      text += d;
+      const m = /GOTA (\d+)/.exec(text);
+      if (m) done(`http://127.0.0.1:${m[1]}/`);
+    });
+    server.on('error', fail);
+    server.on('exit', code => {
+      fail(Error('El programa de descargas no ha podido arrancar (' + code + ').'));
+      if (win && !win.isDestroyed()) win.webContents.send('caido');
+    });
+    setTimeout(() => fail(Error('El programa de descargas tarda demasiado en arrancar.')), 40000);
+  });
+}
+
+function bounds(size, near) {
+  const area = (near ? screen.getDisplayMatching(near) : screen.getPrimaryDisplay()).workArea;
+  const width = Math.round(Math.min(WIDTHS[size] || 1200, area.width * .98, area.height * .98 * RATIO)), height = Math.round(width / RATIO);
+  let x = area.x + (area.width - width) / 2, y = area.y + (area.height - height) / 2;
+  if (near) { x = near.x + (near.width - width) / 2; y = near.y + (near.height - height) / 2; }
+  // never leave it out of reach, for instance after unplugging a screen
+  x = Math.min(Math.max(x, area.x - width * .5), area.x + area.width - width * .5);
+  y = Math.min(Math.max(y, area.y - height * .1), area.y + area.height - height * .5);
+  return {x: Math.round(x), y: Math.round(y), width, height};
+}
+
+async function open() {
+  if (!url) url = await startServer();
+  const last = memory.bounds && ['x', 'y', 'width', 'height'].every(k => Number.isFinite(memory.bounds[k])) ? memory.bounds : null;
+  win = new BrowserWindow({...bounds(memory.size, last), frame: false, transparent: true, hasShadow: false, resizable: false, maximizable: false,
+    fullscreenable: false, show: false, title: 'Gotele Sound System', backgroundColor: '#00000000', icon: path.join(__dirname, 'icon.png'),
+    webPreferences: {preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false}});
+  win.setMenu(null);
+  const page = win.webContents;
+  page.setWindowOpenHandler(() => ({action: 'deny'}));
+  page.on('will-navigate', (e, to) => { if (!to.startsWith(url)) e.preventDefault(); });
+  page.session.setPermissionRequestHandler((_, __, answer) => answer(false));
+  page.on('render-process-gone', () => win.reload());
+  win.once('ready-to-show', () => win.show());
+  win.on('minimize', () => page.send('oculta', true));
+  win.on('restore', () => page.send('oculta', false));
+  win.on('closed', () => app.quit());
+  await win.loadURL(url);
+}
+
+const mine = fn => (e, ...args) => { if (win && e.sender === win.webContents) return fn(...args); };
+ipcMain.on('atravesar', mine(on => win.setIgnoreMouseEvents(!!on, {forward: true})));
+ipcMain.on('arrastrar', mine(on => {
+  clearInterval(drag);
+  if (on) {
+    const from = screen.getCursorScreenPoint(), start = win.getBounds();
+    drag = setInterval(() => {
+      const p = screen.getCursorScreenPoint();
+      win.setBounds({...start, x: start.x + p.x - from.x, y: start.y + p.y - from.y});
+    }, 8);
+  } else { memory.bounds = win.getBounds(); remember(); }
+}));
+ipcMain.on('minimizar', mine(() => win.minimize()));
+ipcMain.on('cerrar', mine(() => { clearInterval(drag); memory.bounds = win.getBounds(); remember(); win.close(); }));
+ipcMain.on('delante', mine(on => { memory.top = !!on; win.setAlwaysOnTop(!!on); remember(); }));
+ipcMain.on('progreso', mine(v => win.setProgressBar(typeof v === 'number' && v >= 0 ? Math.min(v, 1) : -1)));
+ipcMain.on('tamano', mine(size => {
+  if (!WIDTHS[size]) return;
+  memory.size = size; win.setBounds(bounds(size, win.getBounds())); memory.bounds = win.getBounds(); remember();
+}));
+ipcMain.handle('portapapeles', mine(() => clipboard.readText().slice(0, 200000)));
+ipcMain.handle('ventana', mine(() => ({size: memory.size, top: !!memory.top})));
+
+if (!app.requestSingleInstanceLock()) app.quit();
+else {
+  app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
+  app.whenReady().then(open).then(() => win.setAlwaysOnTop(!!memory.top)).catch(error => { dialog.showErrorBox('Gotele Sound System', error.message); app.quit(); });
+  app.on('quit', () => { if (server) { server.stdin.end(); setTimeout(() => server.kill(), 1500).unref(); } });
+}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gotele Sound System</title>
+<link rel="icon" href="piel/gotita.webp">
+<link rel="preload" href="fonts/k2d-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kodchasan-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="gota.css">
+</head>
+<body>
+<div id="gota" class="apagada">
+  <img id="cuerpo" alt="" draggable="false">
+  <div id="luz"></div>
+  <div id="capas"></div>
+  <canvas id="liquido" aria-hidden="true"></canvas>
+
+  <section id="boca" aria-label="Pegar enlace">
+    <button id="pegar"><span class="zona"></span><span class="rotulo">Pegar enlace</span></button>
+    <form id="escribir" hidden autocomplete="off">
+      <input id="enlace" type="text" inputmode="url" spellcheck="false" aria-label="Enlaces de YouTube" placeholder="Pega aquí tus enlaces">
+      <p id="ayuda" role="status">Pulsa Intro para buscarlo</p>
+    </form>
+  </section>
+
+  <div id="formato" role="radiogroup" aria-label="Formato de descarga"></div>
+
+  <main id="lente" aria-label="Reproductor">
+    <button id="titulos" class="textos">
+      <span id="titulo"></span>
+      <span id="artista"></span>
+    </button>
+    <p id="porcentaje" aria-hidden="true"></p>
+    <p id="previo"></p>
+    <p id="tiempo"></p>
+    <div id="mandos" role="group" aria-label="Mandos del reproductor"></div>
+    <div id="aro" data-redondo="1" role="slider" tabindex="0" aria-label="Avance de la canción" aria-valuemin="0"><svg viewBox="-420 -420 840 840"><circle r="363" fill="none" stroke="transparent" stroke-width="56"/></svg></div>
+    <img id="aguja" alt="" draggable="false">
+    <output id="bocadillo" hidden></output>
+    <button id="bajando" data-redondo="1" hidden><svg viewBox="0 0 700 700" aria-hidden="true"><defs><path id="arcobajando" d="M71.2 253.500A295 295 0 0 1 628.8 253.500"/></defs></svg><span class="oculto"></span></button>
+  </main>
+
+  <section id="ampollas" aria-label="Tus listas"></section>
+  <section id="sueltas" aria-label="Canciones sueltas y en cola"></section>
+
+  <section id="canciones" aria-label="Canciones">
+    <div id="vistas"></div>
+    <div id="aviso" role="status" hidden></div>
+  </section>
+
+  <div id="volumen" role="slider" tabindex="0" aria-label="Volumen" aria-valuemin="0" aria-valuemax="100"><span class="zona"></span><output></output></div>
+  <button id="pildora"><span class="zona"></span><span class="rotulo"></span></button>
+  <nav id="teclas" aria-label="Acciones"></nav>
+
+  <div id="carril"><div class="via"></div><div id="cuentas"></div><img id="bola" alt="" draggable="false"></div>
+  <img id="brillo" alt="" draggable="false">
+  <button id="minimizar" class="perla" aria-label="Minimizar" title="Minimizar"></button>
+  <button id="cerrar" class="perla" aria-label="Cerrar" title="Cerrar"></button>
+
+  <div id="grande" hidden>
+    <video id="medio" playsinline preload="auto"></video>
+    <div class="barra"></div>
+  </div>
+  <svg id="foco" viewBox="0 0 2400 1500" aria-hidden="true"><path/><path/></svg>
+</div>
+<script type="module" src="gota.js"></script>
+</body>
+</html>
