@@ -8,7 +8,7 @@ const chico = () => innerWidth <= 820; let W = 0, H = 0, dA = 1, paradas = [], s
 /* ---------- por dónde pasa el aparato ---------- */
 function mide() {
   W = innerWidth; H = innerHeight; dA = Math.min(devicePixelRatio || 1, 1.5); agua.width = W * dA; agua.height = H * dA; fondo?.mide(); const m = chico();
-  paradas = secciones.map(s => ({s: Math.max(0, s.offsetTop + s.offsetHeight / 2 - H / 2), x: m ? .5 : +s.dataset.x, y: m ? (s.id === 'arriba' ? .47 : s.id === 'caida' ? .45 : s.id === 'fondo' ? .235 : .24) : +s.dataset.y, w: Math.min((m ? .96 : +s.dataset.w) * W, H * (m ? 1 : 1.12) * (m ? 1 : +s.dataset.w / .62), 1200)}));
+  paradas = secciones.map(s => ({s: Math.max(0, s.offsetTop + s.offsetHeight / 2 - H / 2), x: m ? .5 : +s.dataset.x, y: m ? (s.id === 'arriba' ? .47 : s.id === 'caida' ? .45 : s.id === 'fondo' ? .21 : .24) : +s.dataset.y, w: Math.min((m ? .96 : +s.dataset.w) * W, H * (m ? 1 : 1.12) * (m ? 1 : +s.dataset.w / .62), 1200)}));
   paradas[0].s = 0; const c = secciones.findIndex(s => s.id === 'caida'); mide.cae = paradas[c].s; mide.sale = paradas[c + 1].s;
   for (let i = 0; i < 8; i++) { const p = paradas[Math.min(i, paradas.length - 1)]; claves[i * 2] = p.s + p.y * H + (i >= paradas.length ? i : 0); claves[i * 2 + 1] = p.x; }
 }
@@ -95,6 +95,6 @@ mide(); addEventListener('resize', mide); addEventListener('load', mide); docume
 if (!fondo) raiz.classList.add('sin3d');
 requestAnimationFrame(cuadro);
 // el aparato de verdad llega después de pintar la primera pantalla
-(window.requestIdleCallback || setTimeout)(() => { marco.src = 'aparato/'; }, {timeout: 900});
+(window.requestIdleCallback || setTimeout)(() => { marco.src = 'aparato/index.html'; }, {timeout: 900});
 if (new URLSearchParams(location.search).has('prueba')) window.web = {o, paradas, get app() { return app; }, get ni() { return ni; }};
 if (new URLSearchParams(location.search).get('prueba') === 'ritmo') { let n = 0, t0 = performance.now(); const f = () => { n++; const t = performance.now(); if (t - t0 > 2000) { document.title = `gotele ${Math.round(n / (t - t0) * 1000)} fps ${$('#pared').width}px`; n = 0; t0 = t; } requestAnimationFrame(f); }; f(); }

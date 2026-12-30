@@ -46,3 +46,7 @@ footer{max-width:900px;font-size:16px;line-height:1.5;pointer-events:auto;text-a
 .cogido-entero{overflow:hidden}.cogido-entero #coge{display:none}.cogido-entero #colgado{z-index:6}.cogido-entero main,.cogido-entero header{opacity:.12;pointer-events:none}main,header{transition:opacity .3s}
 @media(min-width:821px){#coge{display:none}}
 #toca{display:none}@media(max-width:820px){#toca{display:inline}}
+.linux{margin-top:22px;line-height:1.45}.linux code{display:block;margin-top:8px;padding:10px 14px;border-radius:12px;background:#02302dcc;font:500 15px/1.4 ui-monospace,monospace;overflow-wrap:anywhere;text-shadow:none}
+#deb{pointer-events:auto;text-shadow:none;margin-top:-1vh}#fondo{min-height:136vh;gap:3.5vh}
+@media(max-width:820px){#fondo{gap:3vh}.burbuja{width:176px}}
+@media(max-width:820px){.hondo.der{padding-bottom:3vh}.hondo.der ol{gap:11px;font-size:17px}.hondo.der h2{margin-bottom:16px;font-size:42px}.linux{margin-top:14px;font-size:16px}}

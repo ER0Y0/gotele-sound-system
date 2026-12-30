@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gotele Sound System</title>
-<meta name="description" content="Un reproductor de cromo líquido que descarga y reproduce tu música de YouTube, como los que en el 2000 imaginaban para el futuro. Para Windows, gratis.">
+<meta name="description" content="Un reproductor de cromo líquido que descarga y reproduce tu música de YouTube, como los que en el 2000 imaginaban para el futuro. Para Windows, Ubuntu y Debian, gratis.">
 <meta name="theme-color" content="#cfc8bb">
 <meta property="og:title" content="Gotele Sound System"><meta property="og:description" content="Esta pared suena. Un reproductor de cromo líquido para tu música.">
 <meta property="og:type" content="website"><meta property="og:image" content="https://er0y0.github.io/gotele-sound-system/portada.jpg"><meta name="twitter:card" content="summary_large_image">
@@ -26,7 +26,7 @@
 <main>
   <section id="arriba" data-x=".56" data-y=".57" data-w=".62">
     <h1>Esta pared<br>suena</h1>
-    <div class="papel cinta" id="que"><p>El gotelé de toda la vida, pero líquido. Un reproductor para Windows que descarga tu música de YouTube y la hace sonar. <b id="toca">Tócalo: está vivo.</b></p></div>
+    <div class="papel cinta" id="que"><p>El gotelé de toda la vida, pero líquido. Un reproductor que descarga tu música de YouTube y la hace sonar. <b id="toca">Tócalo: está vivo.</b></p></div>
     <button id="llave" aria-pressed="true" aria-label="Luz de la habitación"><i></i></button>
     <p class="papel posit" id="prueba"><b>Está vivo.</b> Dale al play, arrástralo o pulsa «Pegar enlace».</p>
   </section>
@@ -52,11 +52,12 @@
 
   <section class="hondo der" data-x=".28" data-y=".42" data-w=".48">
     <div><h2>Para llevártelo</h2>
-    <ol><li>Descarga el .zip y elige «Extraer todo».</li><li>Abre «Gotele Sound System» en la carpeta extraída.</li><li>Si Windows avisa, pulsa «Más información» y «Ejecutar de todas formas». Sale porque el programa no tiene una firma de pago.</li><li>Elige tu carpeta de música y pega tu primer enlace.</li></ol></div>
+    <ol aria-label="En Windows"><li>Descarga el .zip y elige «Extraer todo».</li><li>Abre «Gotele Sound System» en la carpeta extraída.</li><li>Si Windows avisa, pulsa «Más información» y «Ejecutar de todas formas». Sale porque el programa no tiene una firma de pago.</li><li>Elige tu carpeta de música y pega tu primer enlace.</li></ol><p class="linux"><b>¿Ubuntu o Debian?</b> Descarga el .deb y, en su carpeta, escribe en la terminal: <code>sudo apt install ./Gotele-Sound-System-Linux.deb</code></p></div>
   </section>
 
-  <section class="hondo" id="fondo" data-x=".5" data-y=".25" data-w=".36">
+  <section class="hondo" id="fondo" data-x=".5" data-y=".22" data-w=".36">
     <a class="burbuja" href="https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Windows.zip"><b>Descargar</b><span>para Windows</span><small>296 MB, gratis</small></a>
+    <a class="gel" id="deb" href="https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Linux.deb">Para Ubuntu y Debian (beta, 268 MB)</a>
     <footer>
       <p>Hecho por Eric. <a href="https://github.com/ER0Y0/gotele-sound-system">El código está en GitHub</a>, con licencia MIT. Por dentro lleva <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a>, <a href="https://ffmpeg.org">FFmpeg</a>, <a href="https://deno.com">Deno</a>, <a href="https://www.electronjs.org">Electron</a> y <a href="https://www.python.org">Python</a>.</p>
       <p>Es un proyecto personal, sin relación con YouTube ni con Google, cuyas condiciones no permiten, en general, descargar su contenido. Úsalo con música que tengas derecho a descargar. Las canciones de esta página son inventadas y las descargas, simuladas.</p>
