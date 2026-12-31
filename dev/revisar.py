@@ -135,8 +135,9 @@ def perdida(g):
     for f in carpeta.glob("*.mp3"):
         if titulo in f.name:
             f.unlink()
+    g.js("void(window.pideYa=fetch,window.fetch=async(...a)=>{const r=await pideYa(...a);if(/state/.test(a[0]))await new Promise(q=>setTimeout(q,1500));return r})"); g.espera(1200)      # siempre hay una consulta a medias
     g.roto = True; p.locator(".fila[data-st=ok]").nth(2).click()
-    comprueba("archivo borrado: lo dice", g.hasta("/No encuentro el archivo/.test(document.querySelector('#aviso').textContent)")); g.foto("borrada")
+    comprueba("archivo borrado: lo dice", g.hasta("/No encuentro el archivo/.test(document.querySelector('#aviso').textContent)")); g.js("void(window.fetch=pideYa)"); g.foto("borrada")
     comprueba("y pasa a la siguiente", g.hasta(f"gota.repro.sonando && gota.repro.pista.title!=={titulo!r}")); g.roto = False
 
 

@@ -1,5 +1,5 @@
 // El reproductor: un solo elemento <video> para todo, el sonido pasa por un analizador que mueve el líquido.
-import {emite, oye, estado, grupo, sondea} from './estado.js';
+import {biblioteca, emite, oye, estado, grupo, sondea} from './estado.js';
 import {clave, recuerda, tope} from './util.js';
 import {sigue, despierta} from './motor.js';
 
@@ -111,7 +111,7 @@ setInterval(() => repro.sonando && guarda(), 5000);
 medio.addEventListener('error', async () => {
   if (!repro.pista || !medio.getAttribute('src')) return;
   const rota = repro.pista, queria = repro.empezado; repro.sonando = false; repro.error = clave(rota); emite('sonando', false);
-  estado.library = null; estado.version = 0; await sondea();
+  estado.library = null; estado.version = 0; await sondea(); await biblioteca().catch(() => {});      // si ya había una consulta a medias, sondea no espera
   if (!queria || estado.caido) return;
   const s = reintento++ < 5 ? vecina(1) : null, sigueAhi = !!grupo(repro.lista)?.songs.find(q => q.id === rota.id)?.have; emite('perdida', rota, !!s && s.id !== rota.id, sigueAhi);
   if (s && s.id !== rota.id) setTimeout(() => { if (repro.pista === rota) pon(s, repro.lista, true); }, 1500);

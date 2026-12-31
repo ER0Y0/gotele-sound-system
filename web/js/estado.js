@@ -14,7 +14,7 @@ export const BAJANDO = ['downloading', 'converting', 'waiting', 'searching'];
 export const titulos = new Map();
 /** Título y artista de las canciones pegadas en grupo, por su id de YouTube. */
 export const sabidas = new Map();
-let sondeo = 0, enCurso = false, cargando = false, otraVez = false;
+let sondeo = 0, enCurso = false, cargando = null, otraVez = false;
 export async function sondea() {
   clearTimeout(sondeo);
   if (!enCurso) {
@@ -34,10 +34,10 @@ export async function sondea() {
   }
   sondeo = setTimeout(sondea, vivos().length ? 450 : 900);
 }
-export async function biblioteca() {
-  if (cargando) { otraVez = true; return; }
-  cargando = true;
-  try { do { otraVez = false; estado.grupos = (await pide('library')).groups; } while (otraVez); emite('biblioteca'); } finally { cargando = false; }
+/** Relee la biblioteca. Quien la pida mientras se está leyendo espera también a la lectura siguiente. */
+export function biblioteca() {
+  if (cargando) { otraVez = true; return cargando; }
+  return cargando = (async () => { try { do { otraVez = false; estado.grupos = (await pide('library')).groups; } while (otraVez); emite('biblioteca'); } finally { cargando = null; } })();
 }
 export async function configura(datos) {
   estado.config = datos ? await manda('settings', datos) : await pide('settings'); emite('config'); return estado.config;
