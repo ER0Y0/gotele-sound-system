@@ -1,5 +1,6 @@
 """Starts Gota's local server. The desktop window (escritorio/) runs this and reads the port from the first line."""
 import os
+import secrets
 import sys
 import threading
 import time
@@ -23,9 +24,14 @@ def follow_parent():
 
 def main():
     DATA.mkdir(parents=True, exist_ok=True)
-    out = sys.stdout
-    sys.stdout = sys.stderr = open(DATA / "server.log", "w", encoding="utf-8", buffering=1)
-    updater.activate()
+    out, log = sys.stdout, DATA / "server.log"
+    try:  # why it stopped the last time is still there after opening it again
+        log.replace(DATA / "server.anterior.log")
+    except OSError:
+        pass
+    sys.stdout = sys.stderr = open(log, "w", encoding="utf-8", buffering=1)
+    os.environ.setdefault("DENO_DIR", str(DATA / "cache" / "deno"))  # so that deleting this folder leaves nothing behind
+    updater.load()
     from core import Library
     from engine import Engine
     from server import make_server
@@ -43,10 +49,11 @@ def main():
     else:
         raise SystemExit("No hay ningún puerto libre")
     if os.environ.get("GOTA_HIJO"):
+        server.key = secrets.token_urlsafe(32)  # only its window knows it, so no other program can give orders
         threading.Thread(target=follow_parent, daemon=True).start()
     if settings["auto_update"]:
         updater.start()
-    print(f"GOTA {server.server_address[1]}", file=out, flush=True)
+    print("GOTA", server.server_address[1], server.key or "-", file=out, flush=True)
     server.serve_forever()
 
 

@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -100,6 +101,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         if kind.startswith("text/html"):
             self.send_header("Content-Security-Policy", POLICY)
+            if self.server.key and self.same(parse_qs(urlparse(self.path).query).get("clave", [""])[0]):
+                self.send_header("Set-Cookie", f"gotele={self.server.key}; Path=/; HttpOnly; SameSite=Strict")
         self.end_headers()
         self.wfile.write(data)
 
@@ -139,10 +142,17 @@ class Handler(BaseHTTPRequestHandler):
     def ours(self):
         return self.headers.get("Sec-Fetch-Site", "same-origin") in ("same-origin", "none")
 
+    def same(self, key):
+        return secrets.compare_digest(key.encode("utf-8", "replace"), self.server.key.encode())
+
+    def known(self):
+        """Whether it is our window: it was given a key on opening. Without a window there is no key."""
+        return not self.server.key or any(self.same(c.strip().removeprefix("gotele=")) for c in (self.headers.get("Cookie") or "").split(";"))
+
     def do_GET(self):
-        if not self.local():
-            return self.reply(403, {"error": "Prohibido"})
         url = urlparse(self.path)
+        if not self.local() or url.path.startswith("/api/") and not self.known():
+            return self.reply(403, {"error": "Prohibido"})
         if url.path == "/api/state":
             since = parse_qs(url.query).get("since", ["0"])[0]
             with getattr(self.server.engine, "lock", threading.Lock()):
@@ -177,7 +187,7 @@ class Handler(BaseHTTPRequestHandler):
         # A custom header cannot be sent by another website without our permission.
         # Whatever is left unread must not be taken for a second request, so a refused connection is closed.
         size = self.headers.get("Content-Length") or "0"
-        if (not self.local() or self.headers.get("X-Musica") != "1" or not self.ours() or self.headers.get("Transfer-Encoding")
+        if (not self.local() or not self.known() or self.headers.get("X-Musica") != "1" or not self.ours() or self.headers.get("Transfer-Encoding")
                 or not size.isdecimal() or int(size) > 200000):
             self.close_connection = True
             return self.reply(403, {"error": "Prohibido"})
@@ -301,7 +311,12 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/pick":
             return {"path": desktop.pick_folder(data.get("start") or "", "Elige una carpeta")}
         elif path == "/api/update":
-            updater.start()
+            updater.start(by_hand=True)
+        elif path == "/api/go_back":
+            updater.go_back()
+            self.server.settings.update({"auto_update": False})
+        elif path == "/api/new_gotele":
+            desktop.open_browser(updater.RELEASES)
         elif path == "/api/quit":
             threading.Timer(.3, lambda: os._exit(0)).start()
         else:
@@ -311,5 +326,5 @@ class Handler(BaseHTTPRequestHandler):
 
 def make_server(engine, port, settings=None):
     server = Server(("127.0.0.1", port), Handler)
-    server.engine, server.settings = engine, settings
+    server.engine, server.settings, server.key = engine, settings, None
     return server

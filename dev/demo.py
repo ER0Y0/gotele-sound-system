@@ -89,5 +89,5 @@ if scene in ("normal", "bloqueo", "terminada"):
 engine = Engine(lib, fetch, probe, (1, 3), search=search)
 if scene in ("normal", "bloqueo"):
     engine.add(None, "PLcromado", "mp3"); engine.add(songs[240]["id"], None, "mp3")
-desktop.open_folder = lambda p: print("abrir", p); desktop.pick_folder = lambda *a: str(music); updater.start = lambda: None
+desktop.open_folder = lambda p: print("abrir", p); desktop.pick_folder = lambda *a: str(music); updater.start = lambda by_hand=False: None
 server = make_server(engine, port, settings); print("listo", port, scene, flush=True); server.serve_forever()
