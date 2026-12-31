@@ -1,0 +1,27 @@
+name: tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 7 * * 1"      # every Monday, also with the newest yt-dlp
+permissions:
+  contents: read
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        ytdlp: [locked, newest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: ffmpeg
+        shell: bash
+        run: if [ "$RUNNER_OS" = Windows ]; then choco install ffmpeg -y --no-progress; else sudo apt-get update -q && sudo apt-get install -yq ffmpeg; fi
+      - run: uv sync --locked
+      - if: matrix.ytdlp == 'newest'
+        run: uv pip install --upgrade "yt-dlp[default]"
+      - run: uv run --no-sync pytest -q

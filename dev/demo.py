@@ -86,7 +86,7 @@ if scene in ("normal", "bloqueo", "terminada"):
     playlist("PLcine", "Bandas sonoras", "mp4", songs[180:186], 2)
     for n, (e, f) in enumerate([(songs[230], "m4a"), (songs[231], "mp3"), (songs[232], "mp3"), (songs[233], "mp3")]): put("Canciones sueltas", f, e, n)
     put("Vídeos", "mp4", songs[234]); lib.save()
-engine = Engine(lib, fetch, probe, (1, 3), search=search)
+engine = Engine(lib, fetch, probe, (1, 3), peek=lambda v: probe(v, None)["entries"][0], search=search)
 if scene in ("normal", "bloqueo"):
     engine.add(None, "PLcromado", "mp3"); engine.add(songs[240]["id"], None, "mp3")
 desktop.open_folder = lambda p: print("abrir", p); desktop.pick_folder = lambda *a: str(music); updater.start = lambda by_hand=False: None
