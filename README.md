@@ -1,18 +1,25 @@
-# Gotele Sound System
+<p align="center">
+  <a href="https://er0y0.github.io/gotele-sound-system/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/cartel-quieto.webp"><img src="docs/cartel.webp" width="100%" alt="La web de Gotele: el reproductor de cromo colgado de una pared de gotelé. Alguien pulsa el play, sube el líquido, se apaga la luz y todo brilla en verde. Una nota dice: Está vivo. Entra y tócalo."></picture></a>
+</p>
 
-Un reproductor como los que en el 2000 imaginaban para el futuro. Pegas un enlace, el líquido sube y la canción ya es tuya, en tu ordenador.
+<h1 align="center">Gotele Sound System</h1>
 
-![El aparato de cromo moviéndose por la pantalla: el líquido se vuelca, salpica y vuelve a su sitio](docs/gotele.webp)
+<p align="center">Un reproductor como los que en el 2000 imaginaban para el futuro.<br>Pegas un enlace, el líquido sube y la canción ya es tuya, en tu ordenador.</p>
 
-**[Pruébalo en su web](https://er0y0.github.io/gotele-sound-system/)**, sin descargar nada: está colgado de una pared de gotelé y funciona, con canciones inventadas.
+<p align="center">
+  <a href="https://er0y0.github.io/gotele-sound-system/"><img src="docs/entrar.webp" width="354" alt="Entra y tócalo"></a><br>
+  Funciona en el navegador, sin descargar nada y con canciones inventadas.
+</p>
 
-**[Descargar para Windows](https://github.com/ER0Y0/gotele-sound-system/releases/latest)** (296 MB, sin instalador y sin cuentas)
+<p align="center">
+  <b>¿Lo quieres en tu ordenador?</b> Gratis y sin cuentas.<br><br>
+  <a href="https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Windows.zip"><img src="docs/windows.webp" width="256" alt="Descargar para Windows, 296 MB"></a>
+  <a href="https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Linux.deb"><img src="docs/linux.webp" width="256" alt="Descargar para Ubuntu y Debian, 268 MB, beta"></a>
+  <a href="https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Mac.dmg"><img src="docs/mac.webp" width="256" alt="Descargar para Mac con chip M, 257 MB, beta"></a><br>
+  <a href="#cómo-se-usa">Cómo se instala</a>
+</p>
 
-**[Descargar para Ubuntu y Debian](https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Linux.deb)** (268 MB, beta)
-
-**[Descargar para Mac](https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Mac.dmg)** (chip de Apple, beta)
-
-*[Read this in English](#in-english)*
+<p align="center"><i><a href="#in-english">Read this in English</a></i></p>
 
 ## Qué hace
 
@@ -40,13 +47,14 @@ Aquí el líquido no es un adorno, sino la forma de contarte las cosas:
 
 El nombre viene del gotelé, la pintura a gotas de tantas paredes españolas. Y de las gotas, claro.
 
-![Gotele Sound System reproduciendo una canción, con las playlists a la izquierda y las canciones a la derecha](docs/aparato.webp)
+[![El aparato de cromo moviéndose por la pantalla: el líquido se vuelca, salpica y vuelve a su sitio](docs/gotele.webp)](https://er0y0.github.io/gotele-sound-system/)
 
-*Las canciones y los artistas de las imágenes son inventados.*
+**[Arrástralo tú en la web](https://er0y0.github.io/gotele-sound-system/)** y mira cómo se vuelca. *Las canciones y los artistas de las imágenes son inventados.*
 
 ## Cómo se usa
 
-### En Windows
+<details>
+<summary><b>En Windows</b></summary>
 
 1. Descarga el `.zip` desde [Releases](https://github.com/ER0Y0/gotele-sound-system/releases/latest).
 2. Haz clic derecho en él y elige **Extraer todo**. No lo abras desde dentro del `.zip`.
@@ -54,7 +62,10 @@ El nombre viene del gotelé, la pintura a gotas de tantas paredes españolas. Y 
 4. Si Windows muestra «Windows protegió su PC», pulsa **Más información** y **Ejecutar de todas formas**. Sale porque el programa no tiene una firma de pago.
 5. Elige tu carpeta de música, copia un enlace de YouTube y pulsa **Pegar enlace**.
 
-### En Ubuntu y Debian (beta)
+</details>
+
+<details>
+<summary><b>En Ubuntu y Debian (beta)</b></summary>
 
 Para ordenadores de 64 bits (x86), con Ubuntu 22.04 o Debian 12 en adelante.
 
@@ -71,13 +82,18 @@ En Pop!_OS con el escritorio COSMIC verás una línea fina alrededor de la venta
 
 Para quitarlo: `sudo apt remove gotele-sound-system`. Tu música no se toca.
 
-### En Mac (beta)
+</details>
+
+<details>
+<summary><b>En Mac (beta)</b></summary>
 
 Para Mac con chip de Apple (M1 o posterior) y macOS 13 en adelante.
 
 1. Descarga [`Gotele-Sound-System-Mac.dmg`](https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Mac.dmg), ábrelo y arrastra **Gotele Sound System** a **Aplicaciones**.
 2. Ábrelo. La primera vez macOS lo bloquea, porque el programa no tiene una firma de pago.
 3. Ve a **Ajustes del Sistema > Privacidad y seguridad**, baja hasta el aviso sobre Gotele y pulsa **Abrir igualmente**.
+
+</details>
 
 ### En todos
 
@@ -119,5 +135,7 @@ El código de este repositorio tiene [licencia MIT](LICENSE).
 ## In English
 
 Gotele Sound System is a music player for Windows, Mac, Ubuntu and Debian shaped like the future people imagined around 2000: liquid chrome, glass and lime green fluid. Paste links to songs or whole playlists from YouTube or YouTube Music, and it saves them as MP3, M4A or MP4 and plays them. If a video is gone, it looks for the same song in another one. The fluid shows what is going on: jars fill up as playlists download, the big lens ripples with the music, and everything sloshes when you drag the window.
+
+**[Try it in your browser](https://er0y0.github.io/gotele-sound-system/)**, nothing to install.
 
 [Download the latest version](https://github.com/ER0Y0/gotele-sound-system/releases/latest), extract the whole `.zip` and open **Gotele Sound System**. On Ubuntu 22.04+ or Debian 12+ (64-bit, beta), get the [`.deb`](https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Linux.deb) and run `sudo apt install ./Gotele-Sound-System-Linux.deb`. On a Mac with Apple Silicon and macOS 13+ (beta), get the [`.dmg`](https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Mac.dmg), drag the app to Applications and, the first time, allow it in System Settings > Privacy & Security. The interface is in Spanish. For personal use, with music you have the right to download. Not affiliated with YouTube or Google.
