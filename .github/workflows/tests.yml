@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest]
+        os: [windows-latest, ubuntu-latest, macos-15]
         ytdlp: [locked, newest]
     runs-on: ${{ matrix.os }}
     steps:
@@ -20,7 +20,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - name: ffmpeg
         shell: bash
-        run: if [ "$RUNNER_OS" = Windows ]; then choco install ffmpeg -y --no-progress; else sudo apt-get update -q && sudo apt-get install -yq ffmpeg; fi
+        run: if [ "$RUNNER_OS" = Windows ]; then choco install ffmpeg -y --no-progress; elif [ "$RUNNER_OS" = macOS ]; then brew install --quiet ffmpeg; else sudo apt-get update -q && sudo apt-get install -yq ffmpeg; fi
       - run: uv sync --locked
       - if: matrix.ytdlp == 'newest'
         run: uv pip install --upgrade "yt-dlp[default]"

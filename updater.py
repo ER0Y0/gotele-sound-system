@@ -17,7 +17,7 @@ import desktop
 from core import write_safely
 from settings import DATA
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 DOWNLOAD = "https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-" + ("Windows.zip" if desktop.NATIVE else "Mac.dmg" if desktop.MAC else "Linux.deb")
 LIB, STAGE = DATA / "lib", DATA / "lib-new"
 WAIT = 3  # days: a stolen publication is usually found and taken down within hours

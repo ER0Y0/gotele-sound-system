@@ -67,6 +67,8 @@ Para ordenadores de 64 bits (x86), con Ubuntu 22.04 o Debian 12 en adelante.
 
 3. Abre **Gotele Sound System** desde el menú de aplicaciones.
 
+En Pop!_OS con el escritorio COSMIC verás una línea fina alrededor de la ventana. La dibuja COSMIC: se quita en **Settings > Desktop > Appearance > Window shadow and corners**, desactivando **Match system corners and apply shadows** en **Floating windows**. Afecta a todas las ventanas.
+
 Para quitarlo: `sudo apt remove gotele-sound-system`. Tu música no se toca.
 
 ### En Mac (beta)
@@ -110,11 +112,12 @@ Es un proyecto personal, sin relación con YouTube ni con Google. Las condicione
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense), [FFmpeg](https://github.com/yt-dlp/FFmpeg-Builds) (GPL), [Deno](https://github.com/denoland/deno) (MIT), [Electron](https://github.com/electron/electron) (MIT), [mutagen](https://github.com/quodlibet/mutagen) (GPL) y [Python](https://www.python.org) (PSF) van incluidos en la descarga.
 - Tipografías [Zen Dots](https://github.com/googlefonts/zen-dots), [K2D](https://github.com/cadsondemak/K2D) y [Kodchasan](https://github.com/cadsondemak/Kodchasan), con licencia SIL Open Font.
 - Idea y dirección de Eric ([@ER0Y0](https://github.com/ER0Y0)). Programado con la ayuda de Claude.
+- Versión para Mac de [@6414-806](https://github.com/6414-806).
 
 El código de este repositorio tiene [licencia MIT](LICENSE).
 
 ## In English
 
-Gotele Sound System is a music player for Windows, Ubuntu and Debian shaped like the future people imagined around 2000: liquid chrome, glass and lime green fluid. Paste links to songs or whole playlists from YouTube or YouTube Music, and it saves them as MP3, M4A or MP4 and plays them. If a video is gone, it looks for the same song in another one. The fluid shows what is going on: jars fill up as playlists download, the big lens ripples with the music, and everything sloshes when you drag the window.
+Gotele Sound System is a music player for Windows, Mac, Ubuntu and Debian shaped like the future people imagined around 2000: liquid chrome, glass and lime green fluid. Paste links to songs or whole playlists from YouTube or YouTube Music, and it saves them as MP3, M4A or MP4 and plays them. If a video is gone, it looks for the same song in another one. The fluid shows what is going on: jars fill up as playlists download, the big lens ripples with the music, and everything sloshes when you drag the window.
 
-[Download the latest version](https://github.com/ER0Y0/gotele-sound-system/releases/latest), extract the whole `.zip` and open **Gotele Sound System**. On Ubuntu 22.04+ or Debian 12+ (64-bit, beta), get the [`.deb`](https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Linux.deb) and run `sudo apt install ./Gotele-Sound-System-Linux.deb`. The interface is in Spanish. For personal use, with music you have the right to download. Not affiliated with YouTube or Google.
+[Download the latest version](https://github.com/ER0Y0/gotele-sound-system/releases/latest), extract the whole `.zip` and open **Gotele Sound System**. On Ubuntu 22.04+ or Debian 12+ (64-bit, beta), get the [`.deb`](https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Linux.deb) and run `sudo apt install ./Gotele-Sound-System-Linux.deb`. On a Mac with Apple Silicon and macOS 13+ (beta), get the [`.dmg`](https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Mac.dmg), drag the app to Applications and, the first time, allow it in System Settings > Privacy & Security. The interface is in Spanish. For personal use, with music you have the right to download. Not affiliated with YouTube or Google.
