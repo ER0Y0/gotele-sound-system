@@ -180,8 +180,8 @@ class Library:
         """Complain if the disk for that format, or for any of them, is not there."""
         videos = self.music if self.videos.parent == self.music else self.videos
         for root in {None: (self.music, videos), "mp4": (videos,)}.get(fmt, (self.music,)):
-            # E:\ is its own parent, and on Linux the folder where disks appear stays there without them
-            if not root.is_dir() and (root == root.parent or not root.parent.is_dir() or re.fullmatch(r"/(run/)?media/[^/]+|/mnt", str(root.parent))):
+            # E:\ is its own parent, and on Linux and Mac the folder where disks appear stays there without them
+            if not root.is_dir() and (root == root.parent or not root.parent.is_dir() or re.fullmatch(r"/(run/)?media/[^/]+|/mnt|/Volumes", str(root.parent))):
                 raise ValueError(f"{NO_DISK} {root}. Conecta el disco o elige otra en Configuración.")
 
     def save(self):
