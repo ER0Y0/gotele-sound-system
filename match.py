@@ -8,6 +8,7 @@ FILLER = set("official oficial music video videoclip clip audio lyric lyrics let
 # who sings it when it is not the artist
 OTHERS = set("tribute karaoke cover covers instrumental instrumentals remix remixes nightcore slowed sped reverb 8d lullaby orchestra lofi acoustic piano live parody "
              "vivo directo acustico acustica demo unplugged edit".split())
+NOTE = r"[(\[][^)\]]*[)\]]"
 CHANNEL = re.compile(r"(\s*-\s*topic|\s*vevo|\s*official(\s+channel)?|\s*oficial|\s+music|\s+band|\s+tv)$", re.I)
 
 
@@ -21,7 +22,8 @@ def core(title):
     """The words that name the song and its version. «Live», «Slowed» or «Remix» stay; «Official Video» and «Remastered 2011» go."""
     title = re.sub(r"[(\[]\s*(feat|ft|featuring)\b[^)\]]*[)\]]", " ", title or "", flags=re.I)
     # only the names go: what comes after them may be «(Live)»
-    title = re.sub(r"\s(feat|ft|featuring)\b\.?\s.*?(?=\s-\s|[(\[]|$)", " ", title, flags=re.I)
+    title = re.sub(r"\s(feat|ft|featuring)\b\.?\s.*?(?=\s-\s|[(\[]|$)",
+                   lambda m: " ".join(["", *(w for w in words(m[0]) if w in OTHERS), ""]), title, flags=re.I)
     found = words(title)
     remaster = any(w.startswith("remaster") for w in found)
     out = [{"pt": "part", "ii": "2", "iii": "3"}.get(w, w) for w in found
@@ -63,6 +65,8 @@ def same_song(item, found):
     if OTHERS & (set(words(channel)) | set(words(found.get("title")))) - asked:
         return None
     for artist, title, own in readings(found):
+        if not own and not re.search(NOTE, item["artist"]):  # «Song - Artist (8 bit)»: the note is about the song
+            title, artist = " ".join([title, *re.findall(NOTE, artist)]), re.sub(NOTE, " ", artist)
         if same_artist(item["artist"], artist) and core(title) == core(item["title"]):
             return 2 * apart + (0 if own or same_artist(item["artist"], channel) else 5)
     return None

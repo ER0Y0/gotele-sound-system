@@ -10,7 +10,7 @@ from pathlib import Path
 import yt_dlp
 from yt_dlp.postprocessor.common import PostProcessor
 
-from core import explain_error, nice_name, safe_name
+from core import clean, explain_error, nice_name, safe_name
 from engine import Blocked
 from match import best
 import desktop
@@ -68,13 +68,14 @@ def probe(video, playlist):
         info = ydl.extract_info(url, download=False)
     if not playlist:
         refuse_live(info)
+        info["title"] = clean(info["title"])
         return {"kind": "single", "title": info["title"], "entries": [info]}
     entries, seen = [], set()
     for e in info.get("entries") or []:
         if e and e.get("id") not in seen:
             seen.add(e["id"])
             entries.append(e)
-    return {"kind": "list", "title": info.get("title") or "Playlist", "entries": entries}
+    return {"kind": "list", "title": clean(info.get("title")) or "Playlist", "entries": entries}
 
 
 def peek(video):
@@ -89,7 +90,7 @@ def peek(video):
         return {"title": None, "channel": ""}  # it does not say, but it may still download
     except (OSError, ValueError):
         return {"title": None, "channel": ""}
-    return {"title": info.get("title"), "channel": info.get("author_name")}
+    return {"title": clean(info.get("title")), "channel": clean(info.get("author_name"))}
 
 
 def search(item):

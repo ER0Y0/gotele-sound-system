@@ -5,7 +5,7 @@ import tempfile
 from pathlib import Path
 
 import desktop
-from core import FORMATS, VIDEOS
+from core import FORMATS, VIDEOS, write_safely
 
 ROOT = Path(__file__).resolve().parent
 if os.environ.get("MUSICA_DATA"):
@@ -47,8 +47,10 @@ class Settings:
         try:
             saved = json.loads(self.path.read_text("utf-8"))
         except (OSError, ValueError):
-            saved = {}
-        for key, value in saved.items() if isinstance(saved, dict) else ():
+            saved = None
+        if not isinstance(saved, dict):  # damaged: better to ask for the folder again than to look empty
+            self.first, saved = True, {}
+        for key, value in saved.items():
             if (key in CHOICES and valid(key, value)) or (key in ("music", "videos") and isinstance(value, str)):
                 self.values[key] = value
 
@@ -81,7 +83,5 @@ class Settings:
         if "videos" in changes:  # empty means "inside the music folder"
             new["videos"] = str(usable_folder(changes["videos"])) if changes["videos"] else None
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(new, ensure_ascii=False, indent=1), "utf-8")
-        os.replace(tmp, self.path)
+        write_safely(self.path, new)
         self.values, self.first = new, False

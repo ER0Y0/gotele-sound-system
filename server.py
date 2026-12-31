@@ -13,7 +13,7 @@ from urllib.parse import parse_qs, urlparse
 
 import desktop
 import updater
-from core import FORMATS, classify_url, explain_error, nice_name
+from core import FORMATS, VIDEOS, classify_url, explain_error, nice_name
 from settings import DATA, ROOT
 
 WEB = Path(__file__).resolve().parent / "web"
@@ -188,7 +188,7 @@ class Handler(BaseHTTPRequestHandler):
         # Whatever is left unread must not be taken for a second request, so a refused connection is closed.
         size = self.headers.get("Content-Length") or "0"
         if (not self.local() or not self.known() or self.headers.get("X-Musica") != "1" or not self.ours() or self.headers.get("Transfer-Encoding")
-                or not size.isdecimal() or int(size) > 200000):
+                or not size.isdecimal() or int(size) > 1000000):
             self.close_connection = True
             return self.reply(403, {"error": "Prohibido"})
         raw = self.rfile.read(int(size))
@@ -216,6 +216,19 @@ class Handler(BaseHTTPRequestHandler):
             engine.lib.music, engine.lib.videos, engine.pause = s.music, s.videos, s.pause
         return self.settings()
 
+    def free(self, lib):
+        """Free space for each format, none where the disk is missing. It is only an error if there is no disk at all."""
+        out = {}
+        for fmt in FORMATS:
+            try:
+                lib.check(fmt)
+                out[fmt] = desktop.free_space(lib.videos if fmt == "mp4" else lib.music)
+            except ValueError as error:
+                out[fmt], missing = None, error
+        if not any(v is not None for v in out.values()):
+            raise missing
+        return out
+
     def act(self, path, data):
         engine = self.server.engine
         if path == "/api/inspect":
@@ -224,7 +237,7 @@ class Handler(BaseHTTPRequestHandler):
             # «Ver más tarde» and «Me gusta» are private: nobody else can open them
             if video and playlist and (playlist.startswith("RD") or playlist in ("WL", "LL", "LM")):
                 playlist = None
-            out = {"video": video, "playlist": playlist}
+            out = {"video": video, "playlist": playlist, "free": self.free(engine.lib)}
             if playlist:
                 try:
                     found = engine.probe(None, playlist)
@@ -252,8 +265,6 @@ class Handler(BaseHTTPRequestHandler):
                 engine.titles[(video, None)] = nice_name(info)[1]
                 out["single"] = {"title": info["title"], "channel": info.get("channel"), "seconds": info.get("duration") or 0, "gone": gone}
             out["bitrate"] = bitrates(self.server.settings)
-            audio = desktop.free_space(engine.lib.music)
-            out["free"] = {"mp3": audio, "m4a": audio, "mp4": desktop.free_space(engine.lib.videos)}
             return out
         if path == "/api/jobs":
             if data.get("format") not in FORMATS:
@@ -304,6 +315,7 @@ class Handler(BaseHTTPRequestHandler):
             target = engine.lib.locate(folder) if folder else engine.lib.music
             target = target if target.is_dir() else engine.lib.music
             if not target.is_dir():
+                engine.lib.check("mp4" if folder and folder.startswith(VIDEOS) else "mp3")
                 raise ValueError("Esa carpeta todavía no existe. Se creará con la primera descarga.")
             desktop.open_folder(target)
         elif path == "/api/settings":

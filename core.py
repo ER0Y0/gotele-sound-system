@@ -3,6 +3,7 @@ import json
 import os
 import re
 import threading
+import time
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -40,8 +41,18 @@ def classify_url(url):
     return video, playlist
 
 
+def clean(text):
+    """Half an emoji cannot be written to any file, and would stop everything after it."""
+    return text.encode("utf-16", "surrogatepass").decode("utf-16", "replace") if isinstance(text, str) else text
+
+
 def nice_name(info):
     """Best (artist, title) for a video."""
+    artist, title = read_name(info)
+    return clean(artist), clean(title)
+
+
+def read_name(info):
     title = NOISE.sub("", info.get("title") or "").strip() or info.get("title") or "Sin título"
     artists = info.get("artists") or ([info["artist"]] if info.get("artist") else [])
     if artists and info.get("track"):
@@ -63,7 +74,17 @@ def safe_name(text, limit=120):
     text = re.sub(r"\s+", " ", text).strip(" .")[:limit].strip(" .")
     if re.fullmatch(r"(con|prn|aux|nul|com\d|lpt\d)", text, re.I):
         text += "_"
+    text = text.replace(".{", " {")  # Windows takes «name.{id}» for one of its own folders and hides what is inside
     return text or "Sin nombre"
+
+
+LOCAL_FAULTS = (
+    (r"no space left|errno 28\b|winerror 112\b|not enough space", "No queda espacio en el disco.", True),
+    (r"winerror 3\b|errno 2\b", "No se encuentra la carpeta. Comprueba que el disco sigue conectado.", False),
+    (r"winerror 2\b", "Falta un archivo que se estaba preparando. Puede haberlo quitado el antivirus.", False),
+    (r"winerror 5\b|errno 13\b", "No hay permiso para guardar el archivo. Puede ser la carpeta o el antivirus.", False),
+    (r"winerror (32|33)\b", "Otro programa está usando el archivo.", False),
+)
 
 
 def explain_error(message):
@@ -71,11 +92,15 @@ def explain_error(message):
     m = (message or "").lower().replace("’", "'")
     if m.startswith("no encuentro la carpeta"):
         return message, True
+    # faults of this computer go first: the name of the song comes inside the message and could be taken for the reason
+    for sign, reason, stop in LOCAL_FAULTS:
+        if re.search(sign, m):
+            return reason, stop
     if "en directo" in m or "live event" in m or "premiere" in m:
         return "Es un directo. Se podrá descargar cuando termine.", False
-    if "not a bot" in m:
+    if "not a bot" in m or "captcha" in m:
         return "YouTube pide iniciar sesión para comprobar que no eres un robot.", True
-    if "try again later" in m or "429" in m or "rate-limit" in m:
+    if "try again later" in m or "http error 429" in m or "too many requests" in m or "rate-limit" in m:
         return "YouTube ha limitado las descargas por ir demasiado rápido.", True
     if "confirm your age" in m or "age-restricted" in m:
         return "YouTube exige iniciar sesión para comprobar la edad.", False
@@ -87,8 +112,6 @@ def explain_error(message):
         return "YouTube no ha respondido bien.", False
     if "unavailable" in m or "not available" in m or "removed" in m or "terminated" in m:
         return "Ya no está disponible en YouTube.", False
-    if "no space left" in m or "winerror 112" in m or "not enough space" in m:
-        return "No queda espacio en el disco.", True
     if "resolve" in m or "network" in m or "timed out" in m:
         return "Ha fallado la conexión a internet.", False
     return "No se ha podido descargar: " + re.sub(r"^ERROR:\s*", "", message or "error desconocido")[:160], False
@@ -98,8 +121,18 @@ def write_m3u(path, rows):
     lines = ["#EXTM3U"]
     for name, duration in rows:
         if name:
-            lines += [f"#EXTINF:{int(duration or -1)},{Path(name).stem}", name]
+            lines += [f"#EXTINF:{int(duration or -1)},{Path(name).stem}", "./" + name if name.startswith("#") else name]  # a line that starts with # is a comment
     Path(path).write_text("\n".join(lines) + "\n", "utf-8")
+
+
+def insist(action):
+    """Windows refuses a file that another program is looking at, usually for an instant."""
+    for wait in (.05, .1, .2, .4):
+        try:
+            return action()
+        except PermissionError:
+            time.sleep(wait)
+    return action()
 
 
 def write_safely(path, data):
@@ -109,7 +142,7 @@ def write_safely(path, data):
         f.write(json.dumps(data, ensure_ascii=False, indent=1))
         f.flush()
         os.fsync(f.fileno())
-    os.replace(tmp, path)
+    insist(lambda: os.replace(tmp, path))
 
 
 class Library:
@@ -137,14 +170,16 @@ class Library:
         first, _, rest = folder.partition("/")
         return self.videos / rest if first == VIDEOS else self.music / folder
 
-    def check(self):
-        for root in (self.music, self.videos):
-            if not root.is_dir() and not root.parent.is_dir() and root.parent != self.music:
+    def check(self, fmt=None):
+        """Complain if the disk for that format, or for any of them, is not there."""
+        videos = self.music if self.videos.parent == self.music else self.videos
+        for root in {None: (self.music, videos), "mp4": (videos,)}.get(fmt, (self.music,)):
+            if not root.is_dir() and (root == root.parent or not root.parent.is_dir()):  # E:\ is its own parent
                 raise ValueError(f"No encuentro la carpeta {root}. Conecta el disco o elige otra en Configuración.")
 
     def save(self):
         if self.path.exists():
-            os.replace(self.path, self.path.with_suffix(".bak"))
+            insist(lambda: os.replace(self.path, self.path.with_suffix(".bak")))
         write_safely(self.path, self.data)
         self.rev += 1
 

@@ -8,11 +8,11 @@ import threading
 import time
 from pathlib import Path
 
-from core import SINGLES, VIDEOS, explain_error, nice_name, write_m3u, write_safely
+from core import SINGLES, VIDEOS, clean, explain_error, insist, nice_name, write_m3u, write_safely
 
 
 # nothing that another video would solve: faults of this computer and live streams
-LOCAL = re.compile(r"postprocessing|ffmpeg|permission denied|errno (13|28|30)\b|winerror (2|3|5|32|33)\b|unable to open for writing|su carpeta|en directo|live event|premiere", re.I)
+LOCAL = re.compile(r"postprocessing|ffmpeg|permission denied|errno (2|13|28|30)\b|winerror (2|3|5|32|33)\b|unable to open for writing|su carpeta|en directo|live event|premiere", re.I)
 # what YouTube calls the songs it no longer has
 NAMELESS = ("[Deleted video]", "[Private video]")
 # reasons that trying the same video again does not change
@@ -155,12 +155,12 @@ class Engine:
                 try:
                     write_safely(self.saved, rows)
                     self.kept = rows
-                except OSError:
+                except (OSError, ValueError):
                     pass  # a full disk must not stop what is running
 
     def _restore(self):
         try:
-            for row in json.loads(self.saved.read_text("utf-8")):
+            for row in json.loads(insist(lambda: self.saved.read_text("utf-8"))):
                 video, playlist, fmt = row["key"]
                 job_id = str(next(self.ids))
                 self.jobs[job_id] = self._job(job_id, [video, playlist, fmt], row["limit"], "cancelled", row["title"])
@@ -220,8 +220,8 @@ class Engine:
 
     def _run(self, job):
         stop = self.stops[job["id"]]
-        self.lib.check()
         video, playlist, fmt = job["key"]
+        self.lib.check(fmt)
         self._set(job, status="running")
         mine = VIDEOS if fmt == "mp4" else SINGLES
         if not job["items"] and video and self.lib.find(mine, fmt, video):  # already here: no need to ask YouTube
@@ -240,6 +240,7 @@ class Engine:
                     raise
             if stop.is_set():  # nothing is written down about a link that is no longer wanted
                 return self._set(job, status="cancelled")
+            found["title"] = clean(found["title"])
             found["entries"] = [self._named(e) for e in found["entries"]]
             items = [{"id": e["id"], "title": nice_name(e)[1], "artist": nice_name(e)[0], "duration": e.get("duration"),
                       "status": "left" if e["id"] in job["left"] else "pending", "pct": 0, "error": ""} for e in found["entries"][:job["limit"]]]
@@ -272,6 +273,7 @@ class Engine:
                 continue
             self._set(item, status="downloading", pct=0)
             try:
+                self.lib.check(fmt)
                 name = self._bring(item, folder, fmt, stop, lambda: stop.is_set() or gone())
                 self.lib.add(folder, fmt, item["id"], name)
                 other = {"source": item["source"]} if item.get("source") else {}
