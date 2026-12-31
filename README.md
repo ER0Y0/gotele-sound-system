@@ -69,6 +69,8 @@ Para quitarlo: `sudo apt remove gotele-sound-system`. Tu música no se toca.
 
 ### En los dos
 
+Al abrirse, Gotele pregunta a PyPI y a GitHub si hay versiones nuevas. La de yt-dlp, el programa que descarga, la instala solo unos días después de salir; la suya te la anuncia en Ajustes. Se apaga en **Ajustes**, en «Actualizar al abrir».
+
 Las playlists tienen que ser públicas o «No listadas». El aparato se mueve arrastrándolo por el cromo.
 
 ## Cómo está hecho
@@ -84,6 +86,7 @@ Para verlo por dentro con descargas de mentira, sin tocar YouTube ni tu música,
 uv sync
 uv run dev/demo.py     # y abre http://127.0.0.1:8790
 uv run pytest          # las pruebas
+uv run --script dev/revisar.py     # recorre la interfaz en un navegador
 ```
 
 El programa de Windows se monta con [`windows/empaquetar.sh`](windows/empaquetar.sh), y el paquete de Ubuntu y Debian con [`linux/empaquetar.sh`](linux/empaquetar.sh).
@@ -94,7 +97,7 @@ Es un proyecto personal, sin relación con YouTube ni con Google. Las condicione
 
 ## Créditos
 
-- [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense), [FFmpeg](https://github.com/yt-dlp/FFmpeg-Builds) (GPL), [Deno](https://github.com/denoland/deno) (MIT), [Electron](https://github.com/electron/electron) (MIT) y [Python](https://www.python.org) (PSF) van incluidos en la descarga.
+- [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense), [FFmpeg](https://github.com/yt-dlp/FFmpeg-Builds) (GPL), [Deno](https://github.com/denoland/deno) (MIT), [Electron](https://github.com/electron/electron) (MIT), [mutagen](https://github.com/quodlibet/mutagen) (GPL) y [Python](https://www.python.org) (PSF) van incluidos en la descarga.
 - Tipografías [Zen Dots](https://github.com/googlefonts/zen-dots), [K2D](https://github.com/cadsondemak/K2D) y [Kodchasan](https://github.com/cadsondemak/Kodchasan), con licencia SIL Open Font.
 - Idea y dirección de Eric ([@ER0Y0](https://github.com/ER0Y0)). Programado con la ayuda de Claude.
 

@@ -6,6 +6,7 @@ dependencies = ["yt-dlp[default]"]
 
 [dependency-groups]
 dev = ["pytest"]
+package = ["pip"]    # what the installed program updates yt-dlp with
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

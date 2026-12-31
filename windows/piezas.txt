@@ -1,0 +1,6 @@
+# What goes inside the package: SHA-256 and where it comes from. dev/piezas.sh downloads and checks it.
+ecd177071a451c969516cc945187ea1c9dcd5c95804c852081e8d36a994c7600 https://github.com/electron/electron/releases/download/v45.8.3/electron-v45.8.3-win32-x64.zip
+52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964 https://www.python.org/ftp/python/3.14.11/python-3.14.11-embed-amd64.zip
+a450f28de01bcad49005eb4a1963883e871c19a0a1f642292882e5d079f3482d https://github.com/denoland/deno/releases/download/v2.9.10/deno-x86_64-pc-windows-msvc.zip
+74167d698237e083158e8fc763a759df5dffb6201f4a53d402b8143c27a8d9d1 https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-12-29-21-23/ffmpeg-N-131176-g79dde473d1-win64-gpl-shared.zip
+3e7801db1a5edbec91b49a24a094aad776cb4515488ea5a4ca2289c400eade2a https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe

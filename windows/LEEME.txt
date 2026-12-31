@@ -1,4 +1,4 @@
-GOTELE SOUND SYSTEM
+GOTELE SOUND SYSTEM {VERSION}
 Descarga canciones, vídeos y playlists de YouTube y YouTube Music, y los reproduce.
 
 CÓMO EMPEZAR
@@ -16,11 +16,17 @@ CONVIENE SABER
 - Al cerrarlo se paran la música y las descargas. Podrás seguir donde iban.
 - No separes los archivos de esta carpeta: «Gotele Sound System» los necesita.
 - Tu configuración se guarda en %LOCALAPPDATA%\Gota. Para desinstalar, cierra el programa y borra esa carpeta y esta.
+- Al abrirse pregunta en internet (PyPI y GitHub) si hay una versión nueva de yt-dlp, el programa que descarga, y de Gotele.
+  La de yt-dlp la instala sola; la de Gotele solo la anuncia en Ajustes. Se puede apagar en Ajustes, en «Actualizar al abrir».
+- Si algo falla, el motivo está en %LOCALAPPDATA%\Gota: server.log es de esta vez, server.anterior.log de la anterior
+  y arranque.log de cuando no llega a abrirse.
 - Úsalo para tu uso personal. Las condiciones de YouTube no permiten, en general, descargar así.
 
 PROGRAMAS INCLUIDOS
 yt-dlp (Unlicense)   https://github.com/yt-dlp/yt-dlp
-FFmpeg (GPL)         https://github.com/yt-dlp/FFmpeg-Builds (código y versiones)
+mutagen (GPL)        https://github.com/quodlibet/mutagen
+FFmpeg (GPL)         https://github.com/yt-dlp/FFmpeg-Builds (código y versiones), versión {FFMPEG}
 Deno (MIT)           https://github.com/denoland/deno
 Python (PSF)         https://www.python.org
 Electron (MIT)       https://github.com/electron/electron
+Gotele (MIT)         https://github.com/ER0Y0/gotele-sound-system

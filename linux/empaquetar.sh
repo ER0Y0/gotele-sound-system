@@ -1,9 +1,9 @@
 #!/bin/bash
 # Builds dist/gotele-sound-system_VERSION_amd64.deb for Ubuntu 22.04+ and Debian 12+.
-# PIEZAS: folder with electron-*-linux-x64.zip, python.tgz (python-build-standalone), deno-*-linux-gnu.zip and ffmpeg.txz (yt-dlp/FFmpeg-Builds)
 set -e
 cd "$(dirname "$(readlink -f "$0")")/.."
-V=${1:-1.0.0}; PIEZAS=${PIEZAS:?}; N=gotele-sound-system
+V=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml); PIEZAS=$PWD/data/piezas/linux; N=gotele-sound-system
+dev/piezas.sh linux
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; R="$T/deb"; O="$R/opt/$N"; P="$O/resources/programa"
 mkdir -p "$O" "$P/bin" "$R/DEBIAN" "$R/usr/bin" "$R/usr/share/applications" "$R/usr/share/icons/hicolor/512x512/apps" "$R/usr/share/doc/$N" dist
 python3 - "$PIEZAS" "$O" "$P/bin" <<'PY'
@@ -20,8 +20,8 @@ for f in (out / "locales").iterdir():
     if f.name not in ("es.pak", "en-US.pak"): f.unlink()
 (out / "resources/default_app.asar").unlink(missing_ok=True)
 (out / "electron").rename(out / "gotele-sound-system"); (out / "LICENSE").rename(out / "Electron-LICENSE.txt")
-with tarfile.open(parts / "python.tgz") as t: t.extractall(out / "resources/programa", filter="data")
-with tarfile.open(parts / "ffmpeg.txz") as t:
+with tarfile.open(next(parts.glob("cpython-*.tar.gz"))) as t: t.extractall(out / "resources/programa", filter="data")
+with tarfile.open(next(parts.glob("ffmpeg-*.tar.xz"))) as t:
     for m in t:
         name = m.name.rsplit("/", 1)[-1]
         if m.isfile() and name in ("ffmpeg", "ffprobe", "LICENSE.txt"):
@@ -30,7 +30,8 @@ with tarfile.open(parts / "ffmpeg.txz") as t:
 PY
 cp ./*.py "$P/"; cp -r web "$P/web"; mkdir "$O/resources/app"; cp escritorio/* "$O/resources/app/"
 PV=$(ls "$P/python/lib" | grep -E '^python3\.[0-9]+$'); S="$P/python/lib/$PV/site-packages"
-uv pip install -q --python-platform x86_64-unknown-linux-gnu --python-version "${PV#python}" --only-binary :all: --target "$S" 'yt-dlp[default]' pip
+uv export -q --locked --no-dev --group package --no-emit-project -o "$PWD/data/deps-linux.txt"      # the same versions, with their sums, that the tests ran with
+uv pip install -q --require-hashes --python-platform x86_64-unknown-linux-gnu --python-version "${PV#python}" --only-binary :all: --target "$S" -r data/deps-linux.txt
 rm -rf "$S/bin" "$P/python/share" "$P/python/include" "$P/python/lib/"{tcl*,tk*,itcl*,thread*,pkgconfig} "$P/python/lib/$PV/"{idlelib,tkinter,turtledemo,ensurepip}
 "$P/python/bin/python3" -m compileall -q --invalidation-mode unchecked-hash -s "$R" "$P/python/lib/$PV" "$P"/*.py || true
 cat > "$R/usr/bin/$N" <<'S'
@@ -53,7 +54,7 @@ Keywords=música;music;youtube;mp3;
 StartupWMClass=gotele-sound-system
 S
 cp escritorio/icon.png "$R/usr/share/icons/hicolor/512x512/apps/$N.png"
-{ echo "Gotele Sound System: https://github.com/ER0Y0/gotele-sound-system"; echo; cat LICENSE; echo; sed -n '/^PROGRAMAS INCLUIDOS/,$p' windows/LEEME.txt; } > "$R/usr/share/doc/$N/copyright"
+{ echo "Gotele Sound System: https://github.com/ER0Y0/gotele-sound-system"; echo; cat LICENSE; echo; sed -n '/^PROGRAMAS INCLUIDOS/,$p' windows/LEEME.txt | sed "s/{FFMPEG}/$(basename "$PIEZAS"/ffmpeg-*.tar.xz | grep -oE 'N-[0-9]+-g[0-9a-f]+')/"; echo; echo DENO; cat windows/Deno-LICENSE.txt; } > "$R/usr/share/doc/$N/copyright"
 chmod -R u=rwX,go=rX "$R"; chmod 755 "$R/usr/bin/$N" "$O/$N"; chmod 4755 "$O/chrome-sandbox"
 cat > "$R/DEBIAN/control" <<S
 Package: $N

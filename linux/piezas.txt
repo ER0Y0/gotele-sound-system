@@ -1,0 +1,5 @@
+# What goes inside the package: SHA-256 and where it comes from. dev/piezas.sh downloads and checks it.
+274b637d90afc70e027efac2423161769b4ccc953c3af248d0287af6e6fe5d4c https://github.com/electron/electron/releases/download/v45.8.3/electron-v45.8.3-linux-x64.zip
+ff74eb4cbfedf13968cb04545b4626bbcd1c05bf976f7dbaa625cb5143ef44b7 https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18+20261215-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz
+8ce63c0f2940d01c56d01c24669876398f2308ace98791f0648e882e09cb2b63 https://github.com/denoland/deno/releases/download/v2.9.10/deno-x86_64-unknown-linux-gnu.zip
+e4fd9fc8486a5d0499ba7bdb3a7335bc9d305dba73e98c9cba631554c785851c https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-12-29-21-23/ffmpeg-N-131176-g79dde473d1-linux64-gpl.tar.xz
