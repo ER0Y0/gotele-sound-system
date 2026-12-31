@@ -101,7 +101,19 @@ def test_the_buttons_that_open_something(buttons, tmp_path, monkeypatch):
     engine.lib.music.mkdir(exist_ok=True)
     assert send("folder")[0] == 200 and send("pick")[1] == {"path": "/elegida"} and send("update")[0] == 200
     assert send("go_back")[0] == 200 and send("new_gotele")[0] == 200
-    assert seen == [engine.lib.music, True, "back", updater.RELEASES]
+    assert seen == [engine.lib.music, True, "back", updater.DOWNLOAD]
+
+
+def test_the_new_gotele_comes_for_this_system():
+    import re
+    import subprocess
+    import sys
+    for native, name in ((True, "Gotele-Sound-System-Windows.zip"), (False, "Gotele-Sound-System-Linux.deb")):
+        code = "import sys; sys.path.insert(0, sys.argv[1]); import desktop; desktop.NATIVE = sys.argv[2] == 'True'; import updater; print(updater.DOWNLOAD, updater.status['windows'])"
+        out = subprocess.run([sys.executable, "-c", code, str(ROOT), str(native)], capture_output=True, text=True).stdout.split()
+        assert out == ["https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/" + name, str(native)]
+    readme = (ROOT / "README.md").read_text("utf-8")      # the same name that people download the first time
+    assert set(re.findall(r"latest/download/([\w.-]+)", readme)) <= {"Gotele-Sound-System-Windows.zip", "Gotele-Sound-System-Linux.deb"}
 
 
 def test_windows_paths_are_accepted(monkeypatch):

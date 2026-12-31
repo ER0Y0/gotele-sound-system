@@ -9,6 +9,7 @@ import {capa, pieza, coloca, mando, anima, foco, escala, alLienzo, rem, manejo} 
 import {lente} from './js/lente.js';
 import {ampollas, sueltas} from './js/biblioteca.js';
 import {canciones} from './js/canciones.js';
+import {creaPlaca} from './js/placa.js';
 
 const E = window.escritorio, raiz = $('#gota'), mira = new URLSearchParams(location.search), prueba = mira.has('prueba');      // ?prueba: deja a mano las piezas para dev/revisar.py
 if (prueba && +mira.get('ritmo')) reloj.ritmo = +mira.get('ritmo');
@@ -29,8 +30,8 @@ E?.alMinimizar?.(si => duerme(si));                      // por si la ventana ll
 
 /* ---------- capas de la piel ---------- */
 capa('cuerpo.webp').then(i => { if (!i) return; $('#cuerpo').src = i.src; ventana.silueta = new Silueta(i, ['cerrar', 'minimizar', 'bola'].map(k => geo.piezas[k]).filter(Boolean)); recorta(); });
-function recorta() { if (E?.forma && ventana.silueta) E.forma(ventana.silueta.rectangulos(!$('#grande').hidden)); }
-if (E?.forma) new MutationObserver(recorta).observe($('#grande'), {attributes: true, attributeFilter: ['hidden']});
+function recorta() { if (E?.forma && ventana.silueta) E.forma(ventana.silueta.rectangulos(!$('#grande').hidden || !$('#placa').hidden)); }
+if (E?.forma) for (const q of ['#grande', '#placa']) new MutationObserver(recorta).observe($(q), {attributes: true, attributeFilter: ['hidden']});
 capa('brillo.webp').then(i => { if (i) $('#brillo').src = i.src; else $('#brillo').remove(); });
 capa('luz.webp').then(i => { if (i) $('#luz').style.backgroundImage = `url(${i.src})`; });
 
@@ -164,6 +165,8 @@ const grande = (() => {
   return pon;
 })();
 
+const placa = creaPlaca(raiz, liquido); oye('novedad', placa.muestra);
+
 /* ---------- minimizar y cerrar ---------- */
 let apagando = false;
 async function apaga() {
@@ -172,7 +175,7 @@ async function apaga() {
   const n0 = liquido.canciones.nivel.x; await recorre(480, t => { liquido.canciones.nivel.ya(Math.min(1, n0) * (1 - t)); can.moja(); });
   if (E) return E.cerrar(); await manda('quit').catch(() => {}); abre('apagada'); liquido.luz.a(.5); liquido.canciones.nivel.ya(1);
 }
-function cierra(ya) { if (!ya && vivos().length && !estado.caido) abre('cerrar', {si: apaga}); else apaga(); }
+function cierra(ya) { placa.quita(); if (!ya && vivos().length && !estado.caido) abre('cerrar', {si: apaga}); else apaga(); }
 oye('cerrar', cierra);
 for (const [id, ic, fn] of [['minimizar', 'raya', () => ventana.minimiza()], ['cerrar', 'equis', () => cierra()]]) {
   const b = $('#' + id), g = geo.piezas[id]; coloca(b, g.c[0] - g.r, g.c[1] - g.r, g.c[0] + g.r, g.c[1] + g.r); b.dataset.redondo = 1; anima(b); b.addEventListener('click', fn);
@@ -183,7 +186,7 @@ if (!E) $('#minimizar').hidden = true;
 
 /* ---------- mover la ventana y dejar pasar el clic donde no hay aparato ---------- */
 {
-  const INTERACTIVO = 'button, input, [role=slider], .zona, .rollo, .cuerpo, .via, #bola, #grande, #canciones, circle, .fondo'; let mueve = null, ux = 0, uy = 0, vx = 0, vy = 0, pasa = null;
+  const INTERACTIVO = 'button, input, [role=slider], .zona, .rollo, .cuerpo, .via, #bola, #grande, #canciones, #placa .dentro, circle, .fondo'; let mueve = null, ux = 0, uy = 0, vx = 0, vy = 0, pasa = null;
   const fin = () => { if (!mueve) return; mueve = null; E?.arrastrar(false); raiz.classList.remove('moviendo'); };
   raiz.addEventListener('pointerdown', e => { if (e.button || e.target.closest(INTERACTIVO)) return; if (ventana.silueta && !ventana.silueta.dentro(...alLienzo(e))) return; document.activeElement?.blur?.(); mueve = {x: screenX, y: screenY}; ux = E ? screenX : px; uy = E ? screenY : py; vx = vy = 0; raiz.setPointerCapture(e.pointerId); raiz.classList.add('moviendo'); E?.arrastrar(true); despierta(500); });
   for (const f of ['pointerup', 'pointercancel', 'lostpointercapture']) raiz.addEventListener(f, fin); addEventListener('blur', fin);
@@ -193,7 +196,7 @@ if (!E) $('#minimizar').hidden = true;
     let nx = vx + ((mueve ? (x - ux) * q : 0) - vx) * k, ny = vy + ((mueve ? (y - uy) * q : 0) - vy) * k; if (Math.hypot(nx, ny) < 8) nx = ny = 0;
     ux = x; uy = y; if (Math.hypot(nx - vx, ny - vy) > 4) liquido.mueve(nx - vx, ny - vy); vx = nx; vy = ny;
   });
-  if (E) addEventListener('mousemove', e => { if (mueve || e.buttons) return; const [x, y] = alLienzo(e), s = !(enGrande && !$('#grande').hidden && x > 160 && x < 2240 && y > 175 && y < 1345) && !!ventana.silueta && !ventana.silueta.dentro(x, y); if (s !== pasa) { pasa = s; E.atravesar(s); } });
+  if (E) addEventListener('mousemove', e => { if (mueve || e.buttons) return; const [x, y] = alLienzo(e), s = !(enGrande && !$('#grande').hidden && x > 160 && x < 2240 && y > 175 && y < 1345) && !placa.dentro(x, y) && !!ventana.silueta && !ventana.silueta.dentro(x, y); if (s !== pasa) { pasa = s; E.atravesar(s); } });
 }
 
 /* ---------- teclado ---------- */
@@ -201,7 +204,7 @@ foco(raiz);
 addEventListener('keydown', e => {
   const enTexto = e.target.matches?.('input:not([type=radio])'), ctrl = e.ctrlKey || e.metaKey, t = e.key;
   if (ctrl && t.toLowerCase() === 'f') { e.preventDefault(); if (can.actual?.que !== 'lista') { const i = can.inicio(); if (i[0] !== 'lista') return; abre(...i); } can.actual.busca(); return; }
-  if (t === 'Escape') { if (enGrande) grande(false); else if (boca.cierra()) $('#pegar').focus(); else if (!can.esc()) { document.activeElement?.blur?.(); if (can.actual?.que !== 'lista') can.vuelve(); } return; }
+  if (t === 'Escape') { if (placa.visible) placa.quita(); else if (enGrande) grande(false); else if (boca.cierra()) $('#pegar').focus(); else if (!can.esc()) { document.activeElement?.blur?.(); if (can.actual?.que !== 'lista') can.vuelve(); } return; }
   if (enTexto || ctrl && !t.startsWith('Arrow') || e.altKey) return;
   const enBoton = manejo.teclado && e.target.matches?.('button, input, [role=slider], .rollo');
   if (t === ' ' && !enBoton) { e.preventDefault(); if (!e.repeat) { const m = len.mandos.play; m.g.p.a(1); setTimeout(() => m.g.p.a(0), 110); liquido.lente.pulsa(m.g.x, m.g.y, .8); if (!alterna()) emite('sinmusica'); } }
@@ -222,7 +225,18 @@ async function arranca() {
   enciende();
   await Promise.allSettled([configura(), sondea()]); if (abierta) return; abierta = true;
   if (estado.caido) return; if (estado.config?.first) abre('bienvenida'); else abre(...can.inicio());
+  novedad();
+}
+/** Un Gotele nuevo se anuncia una vez por versión, y sin quitar de delante lo que se esté haciendo. */
+async function novedad() {
+  for (let i = 0; i < 60; i++) {
+    const u = estado.config?.update, nuevo = u?.gotele;
+    if (nuevo && recuerda.lee('novedad', null) === nuevo) return;
+    if (nuevo && !document.hidden && !enGrande && ['lista', 'vacia'].includes(can.actual?.que)) { recuerda.pon('novedad', nuevo); placa.muestra(u); return; }
+    if (i > 1 && !nuevo && u?.state !== 'working') return;
+    await new Promise(r => setTimeout(r, 1500)); if (!nuevo) await configura().catch(() => {});
+  }
 }
 oye('caido', si => { if (!si && !abierta) arranca(); });
 arranca();
-if (prueba) window.gota = {liquido, estado, repro, can, reloj, geo, ventana, boca, escala};
+if (prueba) window.gota = {liquido, estado, repro, can, reloj, geo, ventana, boca, escala, placa};

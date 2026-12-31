@@ -69,7 +69,7 @@ Para quitarlo: `sudo apt remove gotele-sound-system`. Tu música no se toca.
 
 ### En los dos
 
-Al abrirse, Gotele pregunta a PyPI y a GitHub si hay versiones nuevas. La de yt-dlp, el programa que descarga, la instala solo unos días después de salir; la suya te la anuncia en Ajustes. Se apaga en **Ajustes**, en «Actualizar al abrir».
+Al abrirse, Gotele pregunta a PyPI y a GitHub si hay versiones nuevas. La de yt-dlp, el programa que descarga, la instala solo unos días después de salir; la suya te la anuncia al abrirse, con los pasos para cambiarla. Se apaga en **Ajustes**, en «Actualizar al abrir».
 
 Las playlists tienen que ser públicas o «No listadas». El aparato se mueve arrastrándolo por el cromo.
 

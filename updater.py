@@ -18,10 +18,10 @@ from core import write_safely
 from settings import DATA
 
 VERSION = "1.0.1"
-RELEASES = "https://github.com/ER0Y0/gotele-sound-system/releases/latest"
+DOWNLOAD = "https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-" + ("Windows.zip" if desktop.NATIVE else "Linux.deb")
 LIB, STAGE = DATA / "lib", DATA / "lib-new"
 WAIT = 3  # days: a stolen publication is usually found and taken down within hours
-status = {"version": "", "state": "idle", "message": "", "own": False, "app": VERSION, "gotele": None}
+status = {"version": "", "state": "idle", "message": "", "own": False, "app": VERSION, "gotele": None, "windows": desktop.NATIVE}
 lock = threading.Lock()
 
 

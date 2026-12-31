@@ -233,15 +233,26 @@ def tropiezos(g):
     comprueba("sin el disco de ese formato: lo dice", g.js("/disco/.test(document.querySelector('.vista:last-child .mal:not([hidden])')?.textContent||'') && !/quedan/.test(document.querySelector('.vista:last-child .mal:not([hidden])').textContent)")); g.foto("sin-disco")
     g.js("void gota.can.vuelve()"); g.espera(500); a = g.js("gota.can.actual.que"); g.js("void gota.can.vuelve()"); g.espera(500)
     comprueba("descartar un enlace no se salta una pantalla al volver", a == "ajustes" and g.js("gota.can.actual.que") == "cola")
-    config = g.js("gota.estado.config"); fase = {"state": "working", "message": "Buscando una versión nueva…", "version": "2026.12.12", "own": True, "app": "1.0.1", "gotele": "9.9.9"}
+    config = g.js("gota.estado.config"); fase = {"state": "working", "message": "Buscando una versión nueva…", "version": "2026.12.12", "own": True, "app": "1.0.1", "gotele": "9.9.9", "windows": True}
     p.route("**/api/settings", lambda r: r.fulfill(json={**config, "update": fase})); g.js("void gota.can.abre('ajustes')"); g.espera(900); fase = {**fase, "state": "idle", "message": "Ya tienes la última versión."}
     comprueba("Ajustes abierto mientras se actualiza: se entera del final", g.hasta("/Ya tienes la última/.test(document.querySelector('.vista:last-child').textContent)", 4))
     p.route("**/api/go_back", lambda r: r.fulfill(json={"ok": True})); p.route("**/api/new_gotele", lambda r: r.fulfill(json={"ok": True}))
     comprueba("dice que hay un Gotele nuevo", g.js("/9\\.9\\.9/.test(document.querySelector('.vista:last-child').textContent)")); pedido.clear()
     for t in ("Ver la versión nueva", "Volver a la incluida"):
         b = p.locator(".vista .boton", has_text=t)
-        if b.count(): b.last.scroll_into_view_if_needed(); g.espera(200); g.foto("ajustes-" + t.split()[-1]); b.last.click(); g.espera(300)
-    comprueba("sus dos botones llegan al servidor", "new_gotele" in pedido and "go_back" in pedido)
+        if b.count(): b.last.scroll_into_view_if_needed(); g.espera(200); g.foto("ajustes-" + t.split()[-1]); b.last.click(); g.espera(900)
+        if t.startswith("Ver"): comprueba("desde Ajustes se ve cómo actualizar", g.js("gota.placa.visible")); g.espera(300); p.keyboard.press("Escape"); g.espera(900); comprueba("y al salir vuelve a Ajustes", g.js("gota.can.actual.que==='ajustes'"))
+    comprueba("volver a la incluida llega al servidor", "go_back" in pedido)
+    vista = "document.querySelector('#placa')"; recarga = lambda: (p.reload(), g.hasta("!!window.gota?.reloj && !!gota.can.actual"))
+    fase = {**fase, "gotele": None, "state": "working"}; g.js("void localStorage.removeItem('gota.novedad')"); recarga(); g.espera(600); comprueba("sin saber aún si hay versión nueva, no dice nada", g.js("!gota.placa.visible"))
+    fase = {**fase, "gotele": "9.9.9"}; comprueba("un Gotele nuevo se anuncia al abrir", g.hasta("gota.placa.visible", 6)); g.espera(900); g.foto("novedad-windows")
+    comprueba("dice cuál es, cuál tienes y los pasos", g.js(f"/9\\.9\\.9/.test({vista}.textContent) && /1\\.0\\.1/.test({vista}.textContent) && {vista}.querySelectorAll('ol li').length===3"))
+    comprueba("los pasos caben enteros", g.js(f"(()=>{{const c={vista}.querySelector('.dentro'),k=c.getBoundingClientRect(),r=[...c.children].map(x=>x.getBoundingClientRect());return r.every((q,i)=>q.left>=k.left&&q.right<=k.right&&q.bottom<=k.bottom+1&&(!i||q.top>r[i-1].bottom+4))&&[...c.querySelectorAll('li')].every(x=>x.offsetHeight<60)}})()"))
+    pedido.clear(); comprueba("lo de detrás no se puede pulsar", g.js("document.querySelector('#pegar').closest('[inert]')!==null")); p.locator("#placa .boton.lima").click(); g.espera(400); comprueba("Descargar llega al servidor y deja los pasos a la vista", "new_gotele" in pedido and g.js("gota.placa.visible")); g.espera(300); g.foto("novedad-descargando")
+    p.locator("#placa .boton", has_text="Hecho").click(); g.espera(900); comprueba("al salir, vuelve a tu música", g.js("!gota.placa.visible && document.querySelector('#placa').hidden && !document.querySelector('[inert]')"))
+    recarga(); g.espera(2600); comprueba("no repite el aviso de la misma versión", g.js("!gota.placa.visible"))
+    fase = {**fase, "gotele": "9.9.10", "windows": False}; recarga(); comprueba("de la siguiente sí avisa", g.hasta("gota.placa.visible", 6)); comprueba("en Linux no habla del .zip", g.js(f"!/zip|Extraer/.test({vista}.textContent)")); g.foto("novedad-linux")
+    p.locator("#placa .boton", has_text="Ahora no").click(); g.espera(900)
     g.js("void gota.can.abre('lista',{id:'single'})"); g.espera(700); p.route("**/api/media*", lambda r: r.abort()); g.js("void(gota.repro.repetir='no',gota.repro.aleatorio=false)"); p.locator(".fila[data-st=ok]").last.click(); g.espera(2200)
     comprueba("si falla la última, el botón vuelve a Reproducir", g.js("document.querySelector('#m-play').getAttribute('aria-label')==='Reproducir'")); p.unroute("**/api/media*"); p.locator("#m-play").click(); comprueba("y suena a la primera", g.hasta("gota.repro.sonando", 4))
     g.roto = False

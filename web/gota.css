@@ -212,3 +212,16 @@ input { font: inherit; user-select: text; -webkit-user-select: text; }
 .boton.azar { min-height: .44rem; padding: .03rem .2rem .04rem .15rem; gap: .06rem; font-size: .235rem; flex: none; } .boton.azar .icono { font-size: .27rem; }
 #volumen output { transition: color .25s, text-shadow .25s; } #volumen.lleno output { color: #12300a; text-shadow: 0 .015rem 0 #f3ffb0a0; } #volumen.lleno:not(.rebosa) .icono { color: #eef6f6; } #volumen.rebosa .icono { filter: none; }
 .boton.azar.corto { font-size: 0; gap: 0; padding-inline: .13rem; }
+
+/* ---------- la placa: un aviso grande, en su propia pieza de cromo ---------- */
+#gota > * { transition: filter .35s; } #gota.con-placa > :not(#placa, #cerrar, #minimizar) { filter: brightness(.42) saturate(.7); }
+#placa { z-index: 6; position: absolute; left: 4.4rem; top: 2.1rem; width: 15.2rem; height: 10.8rem; pointer-events: none; color: var(--hielo); }
+#placa > img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 .16rem .3rem #000a); }
+#placa .dentro { position: absolute; left: 2.35rem; right: 2.35rem; top: 2.12rem; bottom: 1.95rem; pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+#placa h2 { font: 600 .74rem/1.05 var(--rotulo); letter-spacing: -.01em; text-align: center; } #placa .cual { margin-top: .12rem; font: 500 .4rem/1.2 var(--texto); color: var(--bruma); text-align: center; }
+#placa ol { list-style: none; margin: 0; padding: 0; counter-reset: paso; display: flex; flex-direction: column; gap: .2rem; }
+#placa li { counter-increment: paso; display: flex; align-items: center; gap: .26rem; font: 500 .43rem/1.2 var(--texto); } #placa li b { font-weight: 600; }
+#placa li::before { content: counter(paso); flex: none; width: .8rem; height: .8rem; border-radius: 50%; display: grid; place-items: center; font: 600 .42rem/1 var(--rotulo); color: #15300a;      /* gotas del mismo líquido que el volumen */
+  background: radial-gradient(ellipse 32% 17% at 42% 19%, #ffffffe8, #ffffff00), radial-gradient(circle at 50% 80%, #eaff86, #b9ee14 44%, #82b900 80%, #5d8a00); box-shadow: inset 0 0 0 .016rem #f1ffb8a0, 0 .05rem .1rem #33474c70; }
+#placa .nota { font: 500 .36rem/1.25 var(--texto); color: var(--bruma); text-align: center; } #placa .nota.mal { color: var(--rojo); }
+#placa .botones { display: flex; gap: .24rem; } #placa .boton { min-height: .92rem; min-width: 3rem; padding: .1rem .5rem .12rem; border-radius: .5rem; font: 600 .42rem/1 var(--rotulo); }

@@ -327,7 +327,7 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/go_back":
             updater.go_back()
         elif path == "/api/new_gotele":
-            desktop.open_browser(updater.RELEASES)
+            desktop.open_browser(updater.DOWNLOAD)
         elif path == "/api/quit":
             threading.Timer(.3, lambda: os._exit(0)).start()
         else:

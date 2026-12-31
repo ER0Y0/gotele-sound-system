@@ -17,7 +17,7 @@ CONVIENE SABER
 - No separes los archivos de esta carpeta: «Gotele Sound System» los necesita.
 - Tu configuración se guarda en %LOCALAPPDATA%\Gota. Para desinstalar, cierra el programa y borra esa carpeta y esta.
 - Al abrirse pregunta en internet (PyPI y GitHub) si hay una versión nueva de yt-dlp, el programa que descarga, y de Gotele.
-  La de yt-dlp la instala sola; la de Gotele solo la anuncia en Ajustes. Se puede apagar en Ajustes, en «Actualizar al abrir».
+  La de yt-dlp la instala sola; la de Gotele te la anuncia al abrirlo, con los pasos. Se puede apagar en Ajustes, en «Actualizar al abrir».
 - Si algo falla, el motivo está en %LOCALAPPDATA%\Gota: server.log es de esta vez, server.anterior.log de la anterior
   y arranque.log de cuando no llega a abrirse.
 - Úsalo para tu uso personal. Las condiciones de YouTube no permiten, en general, descargar así.
