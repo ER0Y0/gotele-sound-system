@@ -1,0 +1,25 @@
+GOTELE SOUND SYSTEM
+Descarga canciones, vídeos y playlists de YouTube y YouTube Music, y los reproduce.
+Para Mac con chip de Apple (M1 o posterior).
+
+CÓMO EMPEZAR
+1. Arrastra «Gotele Sound System» a «Aplicaciones».
+2. Ábrelo desde ahí. La primera vez, macOS lo bloquea: el programa no tiene una firma de pago. Pulsa «Aceptar» u «OK».
+3. Ve a Ajustes del Sistema > Privacidad y seguridad, baja hasta el aviso sobre «Gotele Sound System» y pulsa «Abrir igualmente».
+4. Elige tu carpeta de música.
+5. Copia uno o muchos enlaces de YouTube y pulsa «Pegar enlace».
+
+CONVIENE SABER
+- Se mueve arrastrando el cromo.
+- Las playlists tienen que ser públicas o «No listadas». No hace falta tu cuenta de Google.
+- Si un vídeo ya no está en YouTube, busca la misma canción en otro y la descarga. Si no la encuentra, te avisa.
+- Al cerrarlo se paran la música y las descargas. Podrás seguir donde iban.
+- Tu configuración se guarda en ~/Library/Application Support/Gotele Sound System. Para desinstalar, cierra el programa y borra esa carpeta y la aplicación.
+- Úsalo para tu uso personal. Las condiciones de YouTube no permiten, en general, descargar así.
+
+PROGRAMAS INCLUIDOS
+yt-dlp (Unlicense)   https://github.com/yt-dlp/yt-dlp
+FFmpeg (GPL)         https://ffmpeg.martin-riedl.de (compilación) y https://ffmpeg.org (código)
+Deno (MIT)           https://github.com/denoland/deno
+Python (PSF)         https://www.python.org
+Electron (MIT)       https://github.com/electron/electron

@@ -1,12 +1,13 @@
 // Gota's window: transparent, frameless, and invisible to the mouse where there is no device.
-const {app, BrowserWindow, ipcMain, screen, clipboard, dialog} = require('electron');
+const {app, BrowserWindow, Menu, ipcMain, screen, clipboard, dialog} = require('electron');
 const {spawn} = require('child_process');
 const path = require('path'), fs = require('fs');
 
 const RATIO = 1200 / 750, WIDTHS = {pequeno: 960, mediano: 1200, grande: 1500};
 const HOME = path.join(process.resourcesPath, 'programa');
-const LINUX = process.platform === 'linux';
+const LINUX = process.platform === 'linux', MAC = process.platform === 'darwin';
 const DATA = process.env.MUSICA_DATA || (LINUX ? path.join(process.env.XDG_DATA_HOME || path.join(app.getPath('home'), '.local/share'), 'gotele-sound-system')
+  : MAC ? path.join(app.getPath('appData'), 'Gotele Sound System')
   : path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'Gota'));  // the first name: kept so nobody loses their library
 const MEMORY = path.join(DATA, 'ventana.json');
 let win, server, url = process.env.GOTA_URL, drag, memory = {size: 'mediano'};
@@ -19,8 +20,9 @@ const remember = () => { try { fs.mkdirSync(DATA, {recursive: true}); fs.writeFi
 function startServer() {
   return new Promise((done, fail) => {
     let errors = 'ignore'; try { fs.mkdirSync(DATA, {recursive: true}); errors = fs.openSync(path.join(DATA, 'arranque.log'), 'w'); } catch {}      // what fails before server.log exists
-    server = spawn(path.join(HOME, 'python', LINUX ? 'bin/python3' : 'python.exe'), [path.join(HOME, 'launch.py')],
-      {cwd: HOME, windowsHide: true, stdio: ['pipe', 'pipe', errors], env: {...process.env, GOTA_HIJO: '1', PYTHONUTF8: '1', MUSICA_DATA: DATA}});
+    server = spawn(path.join(HOME, 'python', LINUX || MAC ? 'bin/python3' : 'python.exe'), [path.join(HOME, 'launch.py')],
+      {cwd: HOME, windowsHide: true, stdio: ['pipe', 'pipe', errors], env: {...process.env, GOTA_HIJO: '1', PYTHONUTF8: '1', MUSICA_DATA: DATA,
+        ...(MAC && {PYTHONDONTWRITEBYTECODE: '1'})}});
     let text = '';
     server.stdout.on('data', d => {
       text += d;
@@ -53,7 +55,11 @@ async function open() {
   win = new BrowserWindow({...bounds(memory.size, last), frame: false, transparent: true, hasShadow: false, resizable: false, maximizable: false,
     fullscreenable: false, show: false, title: 'Gotele Sound System', backgroundColor: '#00000000', icon: path.join(__dirname, 'icon.png'),
     webPreferences: {preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false}});
-  win.setMenu(null);
+  if (MAC) Menu.setApplicationMenu(Menu.buildFromTemplate([  // without it, Cmd+C, Cmd+V and Cmd+Q do nothing
+    {label: app.name, submenu: [{role: 'hide', label: 'Ocultar Gotele'}, {role: 'hideOthers', label: 'Ocultar otros'}, {role: 'unhide', label: 'Mostrar todo'}, {type: 'separator'}, {role: 'quit', label: 'Salir de Gotele'}]},
+    {label: 'Edición', submenu: [{role: 'undo', label: 'Deshacer'}, {role: 'redo', label: 'Rehacer'}, {type: 'separator'}, {role: 'cut', label: 'Cortar'}, {role: 'copy', label: 'Copiar'}, {role: 'paste', label: 'Pegar'}, {role: 'selectAll', label: 'Seleccionar todo'}]},
+    {label: 'Ventana', submenu: [{label: 'Minimizar', accelerator: 'Cmd+M', click: () => win.minimize()}, {label: 'Cerrar', accelerator: 'Cmd+W', click: () => win.close()}]}]));
+  else win.setMenu(null);
   const page = win.webContents;
   page.setWindowOpenHandler(() => ({action: 'deny'}));
   page.on('will-navigate', (e, to) => { if (new URL(to).origin !== new URL(url).origin) e.preventDefault(); });
@@ -107,6 +113,7 @@ ipcMain.handle('ventana', mine(() => ({size: memory.size, top: !!memory.top})));
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
+  app.on('activate', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); } });  // a click on the Dock
   app.whenReady().then(open).then(() => win.setAlwaysOnTop(!!memory.top)).catch(error => { dialog.showErrorBox('Gotele Sound System', error.message); app.quit(); });
   app.on('quit', () => { if (server) { server.stdin.end(); setTimeout(() => server.kill(), 1500).unref(); } });
 }
