@@ -10,7 +10,7 @@ const DATA = process.env.MUSICA_DATA || (LINUX ? path.join(process.env.XDG_DATA_
   : MAC ? path.join(app.getPath('appData'), 'Gotele Sound System')
   : path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'Gota'));  // the first name: kept so nobody loses their library
 const MEMORY = path.join(DATA, 'ventana.json');
-let win, server, url = process.env.GOTA_URL, drag, memory = {size: 'mediano'};
+let win, server, url = process.env.GOTA_URL, drag, dragging = false, memory = {size: 'mediano'};
 
 app.setPath('userData', path.join(DATA, 'escritorio'));
 app.setAppUserModelId('gota.descargas.musica');
@@ -82,11 +82,26 @@ const cut = () => {
 };
 ipcMain.on('forma', mine(rects => {
   if (!Array.isArray(rects) || rects.length > 20000 || !rects.every(r => Array.isArray(r) && r.length === 4 && r.every(Number.isFinite))) return;
-  shape = rects; cut();
+  shape = rects; cut(); if (MAC) watch();
 }));
-ipcMain.on('atravesar', mine(on => LINUX || win.setIgnoreMouseEvents(!!on, {forward: true})));
+// On a Mac the page can be too busy drawing to say in time that the mouse is over the device, and the click would go to the
+// window behind. So here the pointer is followed from this side, with the same shape.
+let watching, through;
+function watch() {
+  const grid = new Uint8Array(600 * 375);
+  for (const [x, y, w, h] of shape) for (let j = Math.max(0, y); j < Math.min(375, y + h); j++) grid.fill(1, j * 600 + Math.max(0, x), j * 600 + Math.min(600, x + w));
+  clearInterval(watching);
+  watching = setInterval(() => {
+    if (win.isDestroyed()) return clearInterval(watching);
+    if (dragging || !win.isVisible() || win.isMinimized()) return;
+    const p = screen.getCursorScreenPoint(), b = win.getBounds(), i = Math.floor((p.x - b.x) * 600 / b.width), j = Math.floor((p.y - b.y) * 375 / b.height);
+    const out = !(i >= 0 && i < 600 && j >= 0 && j < 375 && grid[j * 600 + i]);
+    if (out !== through) { through = out; win.setIgnoreMouseEvents(out, {forward: true}); }
+  }, 8);
+}
+ipcMain.on('atravesar', mine(on => LINUX || MAC || win.setIgnoreMouseEvents(!!on, {forward: true})));
 ipcMain.on('arrastrar', mine(on => {
-  clearInterval(drag);
+  clearInterval(drag); dragging = !!on;
   if (on) {
     const from = screen.getCursorScreenPoint(), start = win.getBounds();
     drag = setInterval(() => {
