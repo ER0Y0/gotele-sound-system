@@ -129,9 +129,9 @@ def test_what_only_windows_uses(tmp_path, monkeypatch):
     import subprocess
     import sys
     import youtube
-    code = "import desktop; desktop.NATIVE = True; import settings; print(settings.DATA.name, settings.DATA.parent)"
+    code = "import sys; sys.path.insert(0, sys.argv[1]); import desktop; desktop.NATIVE = True; import settings; print(settings.DATA.name, settings.DATA.parent)"
     env = {k: v for k, v in __import__("os").environ.items() if k != "MUSICA_DATA"}
-    out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, env={**env, "LOCALAPPDATA": str(tmp_path), "PYTHONUTF8": "1"}, capture_output=True, text=True, encoding="utf-8")
+    out = subprocess.run([sys.executable, "-c", code, str(ROOT)], cwd=ROOT, env={**env, "LOCALAPPDATA": str(tmp_path), "PYTHONUTF8": "1"}, capture_output=True, text=True, encoding="utf-8")
     assert out.stdout.strip() == f"Gota {tmp_path}"      # with another name, everybody would lose their library
     (tmp_path / "bin").mkdir()
     (tmp_path / "bin/deno.exe").touch()
