@@ -42,7 +42,10 @@ export async function biblioteca() {
 export async function configura(datos) {
   estado.config = datos ? await manda('settings', datos) : await pide('settings'); emite('config'); return estado.config;
 }
-export async function haz(ruta, datos) { const r = await manda(ruta, datos), j = ruta === 'retry' && estado.jobs.find(j => j.id === datos.id); if (j) j.status = 'queued'; sondea(); return r; }      // en cola: si vuelve a fallar al instante, se nota el cambio
+export async function haz(ruta, datos) {
+  const j = ruta === 'retry' && estado.jobs.find(j => j.id === datos.id), era = j && j.status; if (j) j.status = 'queued';      // en cola antes de pedirlo: si vuelve a fallar al instante, se nota el cambio
+  try { const r = await manda(ruta, datos); sondea(); return r; } catch (e) { if (j) j.status = era; throw e; }
+}
 export const caido = () => { estado.caido = true; emite('caido', true); };
 export {SIN_SERVIDOR, recuerda};
 

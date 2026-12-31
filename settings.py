@@ -5,7 +5,7 @@ import tempfile
 from pathlib import Path
 
 import desktop
-from core import FORMATS, VIDEOS, write_safely
+from core import FORMATS, VIDEOS, insist, write_safely
 
 ROOT = Path(__file__).resolve().parent
 if os.environ.get("MUSICA_DATA"):
@@ -45,7 +45,7 @@ class Settings:
         self.first = not self.path.exists()
         self.values = dict(DEFAULTS)
         try:
-            saved = json.loads(self.path.read_text("utf-8"))
+            saved = json.loads(insist(lambda: self.path.read_text("utf-8")))
         except (OSError, ValueError):
             saved = None
         if not isinstance(saved, dict):  # damaged: better to ask for the folder again than to look empty

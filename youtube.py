@@ -68,7 +68,7 @@ def probe(video, playlist):
         info = ydl.extract_info(url, download=False)
     if not playlist:
         refuse_live(info)
-        info["title"] = clean(info["title"])
+        info.update(title=clean(info["title"]), channel=clean(info.get("channel")))
         return {"kind": "single", "title": info["title"], "entries": [info]}
     entries, seen = [], set()
     for e in info.get("entries") or []:

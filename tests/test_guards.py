@@ -102,7 +102,6 @@ def test_the_buttons_that_open_something(buttons, tmp_path, monkeypatch):
     assert send("folder")[0] == 200 and send("pick")[1] == {"path": "/elegida"} and send("update")[0] == 200
     assert send("go_back")[0] == 200 and send("new_gotele")[0] == 200
     assert seen == [engine.lib.music, True, "back", updater.RELEASES]
-    assert Settings(tmp_path / "settings.json")["auto_update"] is False
 
 
 def test_windows_paths_are_accepted(monkeypatch):
@@ -124,3 +123,31 @@ def test_the_version_is_the_same_everywhere():
     assert json.loads((ROOT / "escritorio/package.json").read_text("utf-8"))["version"] == updater.VERSION
     for script in ("windows", "linux"):
         assert not re.search(r"\b1\.0\.\d", (ROOT / script / "empaquetar.sh").read_text("utf-8")), script
+
+
+def test_what_only_windows_uses(tmp_path, monkeypatch):
+    import subprocess
+    import sys
+    import youtube
+    code = "import desktop; desktop.NATIVE = True; import settings; print(settings.DATA.name, settings.DATA.parent)"
+    env = {k: v for k, v in __import__("os").environ.items() if k != "MUSICA_DATA"}
+    out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, env={**env, "LOCALAPPDATA": str(tmp_path), "PYTHONUTF8": "1"}, capture_output=True, text=True, encoding="utf-8")
+    assert out.stdout.strip() == f"Gota {tmp_path}"      # with another name, everybody would lose their library
+    (tmp_path / "bin").mkdir()
+    (tmp_path / "bin/deno.exe").touch()
+    monkeypatch.setattr(youtube, "ROOT", tmp_path)
+    monkeypatch.setattr(desktop, "NATIVE", True)
+    assert youtube.runtimes() == {"deno": {"path": str(tmp_path / "bin" / "deno.exe")}}
+
+
+def test_what_ytdlp_says_is_cleaned(monkeypatch):
+    import youtube
+    class Fake:
+        def __init__(self, options): pass
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def extract_info(self, url, download): return {"title": "a\ud83d", "channel": "c\ud83d", "entries": []}
+    monkeypatch.setattr(youtube.yt_dlp, "YoutubeDL", Fake)
+    assert youtube.probe(None, "PL1")["title"] == "a\ufffd"
+    found = youtube.probe(A, None)
+    assert found["title"] == "a\ufffd" and found["entries"][0]["channel"] == "c\ufffd"

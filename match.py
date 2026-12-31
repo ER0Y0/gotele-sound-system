@@ -65,8 +65,9 @@ def same_song(item, found):
     if OTHERS & (set(words(channel)) | set(words(found.get("title")))) - asked:
         return None
     for artist, title, own in readings(found):
-        if not own and not re.search(NOTE, item["artist"]):  # «Song - Artist (8 bit)»: the note is about the song
-            title, artist = " ".join([title, *re.findall(NOTE, artist)]), re.sub(NOTE, " ", artist)
+        for note in re.findall(NOTE, artist) if not own else ():  # «Song - Artist (8 bit)»: the note is about the song
+            if note.lower() not in item["artist"].lower():
+                title, artist = f"{title} {note}", artist.replace(note, " ")
         if same_artist(item["artist"], artist) and core(title) == core(item["title"]):
             return 2 * apart + (0 if own or same_artist(item["artist"], channel) else 5)
     return None

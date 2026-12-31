@@ -56,7 +56,8 @@ def test_another_program_without_the_key_gets_nothing(program):
     for path in ("/", "/?clave=otra", "/?clave="):
         assert ask(port, path)[1]["Set-Cookie"] is None
     for cookie in ({}, {"Cookie": "gotele=otra"}, {"Cookie": "gotele="}, {"Cookie": "gotele=ñ".encode().decode("latin-1")}):
-        assert ask(port, "/api/library", **cookie)[0] == 403
+        for path in ("library", "state", "settings", "media", "cover"):
+            assert ask(port, "/api/" + path, **cookie)[0] == 403
         assert ask(port, "/api/settings", "POST", b"{}", **{"X-Musica": "1", **cookie})[0] == 403
 
 

@@ -167,3 +167,60 @@ def test_half_an_emoji_does_not_stop_the_queue(tmp_path):
         assert wait(e, e.add(*link, "mp3"))["status"] == "done"
     json.dumps(e.state(), ensure_ascii=False).encode()
     assert json.loads((tmp_path / "l.json").read_text("utf-8"))["playlists"]
+
+
+def test_a_missing_disk_for_videos_does_not_hold_the_songs(tmp_path):
+    (tmp_path / "m").mkdir()
+    lib = Library(tmp_path / "l.json", tmp_path / "m", tmp_path / "usb" / "v")
+    def fetch(song, folder, fmt, *a):
+        lib.locate(folder).mkdir(exist_ok=True)
+        (lib.locate(folder) / f"{song['id']}.mp3").touch()
+        return f"{song['id']}.mp3"
+    e = Engine(lib, fetch, listed(), (0, 0))
+    ids = [e.add(A, None, "mp3"), e.add(A, None, "mp4"), e.add(B, None, "mp3")]
+    assert [wait(e, i)["status"] for i in ids] == ["done", "blocked", "done"]
+
+
+@pytest.mark.parametrize("folder", ["/media/ana/USB", "/run/media/ana/USB", "/mnt/usb"])
+def test_on_linux_an_unplugged_disk_is_not_made_up(tmp_path, folder):
+    from pathlib import PurePosixPath
+    class Unplugged(PurePosixPath):
+        def is_dir(self):
+            return str(self) != folder
+    lib = Library(tmp_path / "l.json", tmp_path)
+    lib.music = Unplugged(folder)
+    lib.videos = lib.music / "Vídeos"
+    with pytest.raises(ValueError, match="Conecta el disco"):
+        lib.check("mp3")
+    lib.music = Unplugged(folder + "/Música")      # another folder, on a disk that is there
+    lib.check("mp3")
+
+
+def test_files_held_while_opening_lose_nothing(tmp_path, monkeypatch):
+    from pathlib import Path
+    Settings(tmp_path / "settings.json").update({"format": "m4a"})
+    lib = Library(tmp_path / "l.json", tmp_path)
+    lib.add("P", "mp3", A, "a.mp3")
+    lib.add("P", "mp3", B, "b.mp3")
+    real = Path.read_text
+    monkeypatch.setattr(Path, "read_text", busy(2, real))
+    again = Settings(tmp_path / "settings.json")
+    assert again["format"] == "m4a" and not again.first
+    monkeypatch.setattr(Path, "read_text", busy(2, real))
+    assert B in Library(tmp_path / "l.json", tmp_path).data["files"]["P|mp3"]
+    monkeypatch.setattr(Path, "read_text", busy(5, real))      # never released: at least it is not set aside as broken
+    Library(tmp_path / "l.json", tmp_path)
+    assert (tmp_path / "l.json").exists()
+
+
+@pytest.mark.parametrize("message, says", [
+    ("[Errno 30] Read-only file system: 'Private Dancer.mp3'", "protegido"), ("[Errno 5] Input/output error: 'Private'", "disco"),
+    ("[Errno 22] Invalid argument: 'Private?.mp3'", "nombre"), ("[WinError 206] El nombre es demasiado largo: 'Private'", "nombre"),
+    ("[Errno 36] File name too long: 'Private'", "nombre"), ("[Errno 2] No such file or directory: 'Private'", "archivo")])
+def test_more_faults_of_this_computer(message, says):
+    assert says in explain_error(message)[0]
+
+
+@pytest.mark.parametrize("title", ["Queencard - (G)I-DLE (8 bit)", "(G)I-DLE (Glastonbury 2011) - Queencard"])
+def test_an_artist_with_brackets_is_not_an_excuse(title):
+    assert best(item("Queencard", "(G)I-DLE", 160), [row(title, "x", 160)]) == []

@@ -8,11 +8,11 @@ import threading
 import time
 from pathlib import Path
 
-from core import SINGLES, VIDEOS, clean, explain_error, insist, nice_name, write_m3u, write_safely
+from core import NO_DISK, SINGLES, VIDEOS, clean, explain_error, insist, nice_name, write_m3u, write_safely
 
 
 # nothing that another video would solve: faults of this computer and live streams
-LOCAL = re.compile(r"postprocessing|ffmpeg|permission denied|errno (2|13|28|30)\b|winerror (2|3|5|32|33)\b|unable to open for writing|su carpeta|en directo|live event|premiere", re.I)
+LOCAL = re.compile(r"postprocessing|ffmpeg|permission denied|errno (2|5|13|22|28|30|36)\b|winerror (2|3|5|32|33|123|206)\b|unable to open for writing|su carpeta|en directo|live event|premiere", re.I)
 # what YouTube calls the songs it no longer has
 NAMELESS = ("[Deleted video]", "[Private video]")
 # reasons that trying the same video again does not change
@@ -199,7 +199,7 @@ class Engine:
                 with self.lock:
                     self.jobs.pop(job["id"], None)
                     self.version += 1
-            elif job["status"] == "blocked":
+            elif job["status"] == "blocked" and not job["message"].startswith(NO_DISK):  # the rest may go to another disk
                 self._hold(job["message"])
 
     def _hold(self, message):

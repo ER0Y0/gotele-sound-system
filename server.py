@@ -326,7 +326,6 @@ class Handler(BaseHTTPRequestHandler):
             updater.start(by_hand=True)
         elif path == "/api/go_back":
             updater.go_back()
-            self.server.settings.update({"auto_update": False})
         elif path == "/api/new_gotele":
             desktop.open_browser(updater.RELEASES)
         elif path == "/api/quit":

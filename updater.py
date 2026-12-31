@@ -85,9 +85,13 @@ def go_back():
     if not lock.acquire(blocking=False):
         raise ValueError("Se está actualizando. Espera a que termine.")
     try:
+        tried = [version_in(f) for f in (STAGE, LIB) if (f / ".ready").exists()]
+        if any(tried):
+            write_safely(DATA / "descartada.json", max(filter(None, tried), key=number))
         for folder in (STAGE, LIB):
             (folder / ".ready").unlink(missing_ok=True)
-        status.update(state="back", message="La próxima vez que abras Gotele se usará la versión incluida.")
+        status.update(version=importlib.metadata.version("yt-dlp"), own=False, state="back",
+                      message="La próxima vez que abras Gotele se usará la versión incluida, hasta que salga otra más nueva.")
     finally:
         lock.release()
 
@@ -95,6 +99,14 @@ def go_back():
 def run(command):
     # without DEVNULL the child inherits the pipe that follow_parent is reading, and on Windows it would never start
     return subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=300, **desktop.HIDDEN)
+
+
+def rejected():
+    """The version that was put back by hand: it does not return alone."""
+    try:
+        return json.loads((DATA / "descartada.json").read_text("utf-8"))
+    except (OSError, ValueError):
+        return None
 
 
 def ask(url):
@@ -116,6 +128,7 @@ def update(by_hand=False):
         return
     try:
         status.update(state="working", message="Buscando una versión nueva…")
+        look_for_gotele(by_hand)
         try:
             release = ask("https://pypi.org/pypi/yt-dlp/json")
             latest = release["info"]["version"]
@@ -127,6 +140,9 @@ def update(by_hand=False):
             status.update(state="idle", message="Ya tienes la última versión.")
             return
         if not ((STAGE / ".ready").exists() and version_in(STAGE) == latest):
+            if not by_hand and latest == rejected():
+                status.update(state="idle", message=f"La {latest} no se instala sola porque volviste a la incluida.")
+                return
             if not by_hand and age(release) < WAIT:
                 status.update(state="idle", message=f"La {latest} acaba de salir. Se instalará sola en unos días.")
                 return
@@ -175,7 +191,4 @@ def look_for_gotele(by_hand=False):
 
 
 def start(by_hand=False):
-    def work():
-        look_for_gotele(by_hand)
-        update(by_hand)
-    threading.Thread(target=work, daemon=True).start()
+    threading.Thread(target=update, args=(by_hand,), daemon=True).start()

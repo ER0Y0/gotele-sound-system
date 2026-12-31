@@ -20,6 +20,7 @@ def answer(monkeypatch, out="", code=0, seen=None):
     monkeypatch.setattr(desktop.subprocess, "run", run)
 
 
+@pytest.mark.skipif(desktop.NATIVE, reason="Linux paths")
 def test_music_folder_follows_the_language_of_the_system(linux, monkeypatch, tmp_path):
     monkeypatch.setattr(desktop.Path, "home", lambda: tmp_path)
     monkeypatch.setattr(desktop.shutil, "which", lambda n: "/usr/bin/" + n)

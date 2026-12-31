@@ -78,9 +78,13 @@ def safe_name(text, limit=120):
     return text or "Sin nombre"
 
 
+NO_DISK = "No encuentro la carpeta"
 LOCAL_FAULTS = (
     (r"no space left|errno 28\b|winerror 112\b|not enough space", "No queda espacio en el disco.", True),
-    (r"winerror 3\b|errno 2\b", "No se encuentra la carpeta. Comprueba que el disco sigue conectado.", False),
+    (r"winerror 3\b|errno 2\b", "No se encuentra el archivo o su carpeta. Comprueba que el disco sigue conectado.", False),
+    (r"errno 30\b", "El disco está protegido y no deja guardar nada.", False),
+    (r"errno 5\b", "El disco ha fallado al leer o guardar el archivo.", False),
+    (r"errno (22|36)\b|winerror (123|206)\b", "El nombre del archivo es demasiado largo o no vale en ese disco.", False),
     (r"winerror 2\b", "Falta un archivo que se estaba preparando. Puede haberlo quitado el antivirus.", False),
     (r"winerror 5\b|errno 13\b", "No hay permiso para guardar el archivo. Puede ser la carpeta o el antivirus.", False),
     (r"winerror (32|33)\b", "Otro programa está usando el archivo.", False),
@@ -90,7 +94,7 @@ LOCAL_FAULTS = (
 def explain_error(message):
     """Return (Spanish explanation, whether YouTube is blocking us and we must stop)."""
     m = (message or "").lower().replace("’", "'")
-    if m.startswith("no encuentro la carpeta"):
+    if m.startswith(NO_DISK.lower()):
         return message, True
     # faults of this computer go first: the name of the song comes inside the message and could be taken for the reason
     for sign, reason, stop in LOCAL_FAULTS:
@@ -156,11 +160,13 @@ class Library:
         self.data = {"playlists": {}, "files": {}}
         for path in (self.path, self.path.with_suffix(".bak")):
             try:
-                data = json.loads(path.read_text("utf-8"))
+                data = json.loads(insist(lambda: path.read_text("utf-8")))
                 if isinstance(data["playlists"], dict) and isinstance(data["files"], dict):
                     self.data = data
                     break
             except FileNotFoundError:
+                continue
+            except PermissionError:
                 continue
             except (OSError, ValueError, KeyError, TypeError):  # a power cut can leave it empty
                 if path == self.path:
@@ -174,8 +180,9 @@ class Library:
         """Complain if the disk for that format, or for any of them, is not there."""
         videos = self.music if self.videos.parent == self.music else self.videos
         for root in {None: (self.music, videos), "mp4": (videos,)}.get(fmt, (self.music,)):
-            if not root.is_dir() and (root == root.parent or not root.parent.is_dir()):  # E:\ is its own parent
-                raise ValueError(f"No encuentro la carpeta {root}. Conecta el disco o elige otra en Configuración.")
+            # E:\ is its own parent, and on Linux the folder where disks appear stays there without them
+            if not root.is_dir() and (root == root.parent or not root.parent.is_dir() or re.fullmatch(r"/(run/)?media/[^/]+|/mnt", str(root.parent))):
+                raise ValueError(f"{NO_DISK} {root}. Conecta el disco o elige otra en Configuración.")
 
     def save(self):
         if self.path.exists():

@@ -72,7 +72,7 @@ def test_after_the_wait_it_is_installed_alone(up):
 def test_only_a_lost_connection_is_called_that(up, capsys):
     up.pypi = OSError("no route")
     updater.update()
-    assert "conexión" in updater.status["message"]
+    assert "conexión" in updater.status["message"] and "no route" in capsys.readouterr().err
     up.pypi, up.imports = NEW, 1
     updater.update()
     assert "conexión" not in updater.status["message"] and "import says no" in capsys.readouterr().err
@@ -112,11 +112,12 @@ def modules():
 
 
 def test_a_damaged_copy_is_put_aside(up, tmp_path, modules, monkeypatch):
-    lib = copy(tmp_path, code="helper = 1\n", ejs="raise ImportError('half written')")
+    lib = copy(tmp_path, code="import helper_of_ytdlp\n", ejs="raise ImportError('half written')")
+    (lib / "helper_of_ytdlp.py").write_text("")
     monkeypatch.setattr(sys, "path", list(sys.path))
     assert updater.load() == updater.importlib.metadata.version("yt-dlp")
     import yt_dlp
-    assert str(lib) not in sys.path and not Path(yt_dlp.__file__).is_relative_to(lib)
+    assert "helper_of_ytdlp" not in sys.modules and str(lib) not in sys.path and not Path(yt_dlp.__file__).is_relative_to(lib)
     assert not (lib / ".ready").exists() and updater.status["own"] is False
 
 
@@ -141,9 +142,44 @@ def test_a_folder_held_by_the_antivirus_does_not_stop_the_start(up, tmp_path, mo
 def test_going_back_to_the_bundled_one(up, tmp_path):
     copy(tmp_path)
     copy(tmp_path, "lib-new")
+    updater.status.update(version=NEW, own=True)
     updater.go_back()
+    assert updater.status["version"] == updater.importlib.metadata.version("yt-dlp") and updater.status["own"] is False
     path = []
     assert updater.activate(OLD, path) == OLD and path == []
+
+
+def test_what_was_put_back_returns_only_by_hand_or_with_a_newer_one(up, tmp_path):
+    copy(tmp_path)
+    updater.status.update(version=NEW, own=True)
+    updater.go_back()
+    updater.status["version"] = OLD
+    updater.update()
+    assert not up.orders
+    up.pypi = "2099.2.2"
+    updater.update()
+    assert up.orders and updater.status["state"] == "ready"
+    up.orders.clear()
+    up.pypi = NEW
+    updater.update(by_hand=True)
+    assert up.orders
+
+
+def test_it_is_already_working_while_it_asks_about_gotele(up, monkeypatch):
+    seen = []
+    monkeypatch.setattr(updater, "look_for_gotele", lambda by_hand: seen.append((updater.status["state"], updater.lock.locked(), by_hand)))
+    updater.start(by_hand=True)
+    for _ in range(200):
+        if updater.status["state"] == "ready":
+            break
+        time.sleep(.01)
+    assert seen == [("working", True, True)]
+
+
+def test_the_pip_of_this_computer_has_no_say(up, monkeypatch):
+    monkeypatch.setattr(updater.importlib.util, "find_spec", lambda name: True)
+    updater.update()
+    assert {"--isolated", "--no-cache-dir"} <= set(up.orders[0])
 
 
 def test_going_back_waits_for_an_update_in_progress(up, tmp_path):
