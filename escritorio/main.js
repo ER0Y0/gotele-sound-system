@@ -18,13 +18,14 @@ const remember = () => { try { fs.mkdirSync(DATA, {recursive: true}); fs.writeFi
 
 function startServer() {
   return new Promise((done, fail) => {
+    let errors = 'ignore'; try { fs.mkdirSync(DATA, {recursive: true}); errors = fs.openSync(path.join(DATA, 'arranque.log'), 'w'); } catch {}      // what fails before server.log exists
     server = spawn(path.join(HOME, 'python', LINUX ? 'bin/python3' : 'python.exe'), [path.join(HOME, 'launch.py')],
-      {cwd: HOME, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'], env: {...process.env, GOTA_HIJO: '1', PYTHONUTF8: '1', MUSICA_DATA: DATA}});
+      {cwd: HOME, windowsHide: true, stdio: ['pipe', 'pipe', errors], env: {...process.env, GOTA_HIJO: '1', PYTHONUTF8: '1', MUSICA_DATA: DATA}});
     let text = '';
     server.stdout.on('data', d => {
       text += d;
-      const m = /GOTA (\d+)/.exec(text);
-      if (m) done(`http://127.0.0.1:${m[1]}/`);
+      const m = /GOTA (\d+) (\S+)\s*\n/.exec(text);
+      if (m) done(`http://127.0.0.1:${m[1]}/?clave=${m[2]}`);
     });
     server.on('error', fail);
     server.on('exit', code => {
@@ -55,7 +56,7 @@ async function open() {
   win.setMenu(null);
   const page = win.webContents;
   page.setWindowOpenHandler(() => ({action: 'deny'}));
-  page.on('will-navigate', (e, to) => { if (!to.startsWith(url)) e.preventDefault(); });
+  page.on('will-navigate', (e, to) => { if (new URL(to).origin !== new URL(url).origin) e.preventDefault(); });
   page.session.setPermissionRequestHandler((_, __, answer) => answer(false));
   page.on('render-process-gone', () => win.reload());
   win.once('ready-to-show', () => win.show());
@@ -63,6 +64,7 @@ async function open() {
   win.on('restore', () => page.send('oculta', false));
   win.on('closed', () => app.quit());
   await win.loadURL(url);
+  if (!win.isDestroyed() && !win.isVisible()) win.show();      // without a graphics card, ready-to-show does not always come
 }
 
 const mine = fn => (e, ...args) => { if (win && e.sender === win.webContents) return fn(...args); };
@@ -96,6 +98,10 @@ ipcMain.on('tamano', mine(size => {
   memory.size = size; win.setBounds(bounds(size, win.getBounds())); cut(); memory.bounds = win.getBounds(); remember();
 }));
 ipcMain.handle('portapapeles', mine(() => clipboard.readText().slice(0, 200000)));
+ipcMain.handle('elige', mine(async start => {
+  const {canceled, filePaths} = await dialog.showOpenDialog(win, {title: 'Elige una carpeta', defaultPath: typeof start === 'string' && path.isAbsolute(start) ? start : app.getPath('home'), properties: ['openDirectory', 'createDirectory']});
+  return canceled ? null : filePaths[0] || null;
+}));
 ipcMain.handle('ventana', mine(() => ({size: memory.size, top: !!memory.top})));
 
 if (!app.requestSingleInstanceLock()) app.quit();

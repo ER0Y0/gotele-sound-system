@@ -6,19 +6,19 @@
 """Recorre Gota entera en un navegador, con descargas de mentira, y falla si algo no responde o la consola da errores.
 
     uv run --script dev/revisar.py            # todo, en 1200x750 (unos 40 s)
-    for n in 1 2 3; do uv run --script dev/revisar.py --parte $n & done; wait    # lo mismo en menos de un minuto
+    for n in 1 2 3 4; do uv run --script dev/revisar.py --parte $n & done; wait    # lo mismo en menos de un minuto
     uv run --script dev/revisar.py --ancho 960    # el aparato a otro tamaño
     uv run --script dev/revisar.py --fotos    # además guarda capturas en /tmp/gota-revisar
 
 La primera vez puede pedir el navegador: uv run --with playwright==1.56.0 playwright install chromium"""
-import math, os, re, subprocess, sys, tempfile, time
+import json, math, os, re, subprocess, sys, tempfile, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 RAIZ = Path(__file__).resolve().parents[1]
 PYTHON = RAIZ / (".venv/Scripts/python.exe" if os.name == "nt" else ".venv/bin/python")
 FOTOS = Path("/tmp/gota-revisar") if "--fotos" in sys.argv else None
-PARTE = int(sys.argv[sys.argv.index("--parte") + 1]) if "--parte" in sys.argv else 0      # 1, 2 o 3: un tercio, para lanzar los tres a la vez
+PARTE = int(sys.argv[sys.argv.index("--parte") + 1]) if "--parte" in sys.argv else 0      # de 1 a 4: una parte, para lanzarlas a la vez
 PUERTOS = {n: q + 10 * PARTE for n, q in {"normal": 8796, "primera": 8797, "vacia": 8798, "terminada": 8799}.items() if PARTE in (0, 3) or n == "normal"}
 ANCHO = int(sys.argv[sys.argv.index("--ancho") + 1]) if "--ancho" in sys.argv else 1200
 S = ANCHO / 2400                                    # píxeles de pantalla por píxel del lienzo de la piel
@@ -193,6 +193,57 @@ def descargas(g):
     p.keyboard.press("Escape"); comprueba("Esc: vuelve", g.hasta("gota.can.actual.que!=='ajustes'"))
 
 
+def tropiezos(g):
+    """Lo que pasa cuando algo falla. El servidor contesta aquí lo que haga falta para provocarlo."""
+    p = g.p; g.roto = True; dicho, pedido = {"version": 10**15, "library": 1, "jobs": []}, []
+    def tarea(i, status, items=("done", "pending"), key=(None, "PLcar", "mp3"), message=""):
+        return {"id": i, "key": list(key), "format": "mp3", "limit": None, "status": status, "title": f"Tarea {i}", "folder": "x", "message": message, "left": [],
+                "items": [{"id": f"cancion{n:04d}", "title": f"c{n}", "artist": "a", "duration": 60, "status": e, "pct": 0, "error": ""} for n, e in enumerate(items)]}
+    def di(*jobs, **mas):
+        dicho.update(version=dicho["version"] + 1, jobs=list(jobs), **mas); v = dicho["version"]; g.hasta(f"gota.estado.version==={v}", 4); g.espera(120)
+    def estado(r, q):
+        r.fulfill(json={"version": dicho["version"]} if f"since={dicho['version']}" in q.url else dicho)
+    p.on("request", lambda q: pedido.append(q.url.partition("/api/")[2]) if "/api/" in q.url else None)
+    p.route("**/api/state*", estado); p.route("**/api/retry", lambda r: r.fulfill(json={"ok": True})); p.route("**/api/remove", lambda r: r.fulfill(json={"ok": True})); p.route("**/api/clear", lambda r: r.fulfill(json={"ok": True}))
+    pie = "document.querySelector('.vista:last-child .pie')"; aviso = "document.querySelector('#aviso').textContent"
+    di(); g.lista("PLcar"); g.espera(400); n = pedido.count("library"); g.js("void dispatchEvent(new Event('focus'))"); g.espera(300)
+    comprueba("al volver a la ventana, mira otra vez qué canciones hay", pedido.count("library") > n)
+    disco = "No encuentro la carpeta E:\\Música de YouTube. Conecta el disco o elige otra en Configuración."
+    di(tarea("1", "queued")); di(tarea("1", "blocked", message=disco))
+    comprueba("disco desconectado: no le echa la culpa a YouTube", g.js("!/YouTube/.test(document.querySelector('.vista:last-child .sub').textContent)"))
+    comprueba("y dice qué hacer", g.js(f"/Cuando lo arregles/.test({aviso})"))
+    p.locator(".vista .pie .boton").click(); g.espera(300); di(tarea("1", "blocked", message=disco))
+    comprueba("Seguir descargando se puede volver a pulsar", g.js(f"{pie}.querySelector('button')?.getAttribute('aria-disabled')!=='true'"))
+    g.js("void(document.querySelector('#aviso').textContent='')"); di(tarea("1", "blocked", message=disco), tarea("2", "blocked", (), ("a" * 11, None, "mp3"), "No queda espacio en el disco."))
+    comprueba("una descarga que falla al instante lo dice", g.hasta(f"/No queda espacio/.test({aviso})", 2))
+    di(tarea("1", "running", ["pending"] * 12)); di(tarea("1", "cancelled", ["pending"] * 12)); g.js("void(Date.vieja=Date.now,Date.now=()=>Date.vieja()+6e7)")
+    di(tarea("1", "running", ["pending"] * 12)); di(tarea("1", "running", ["done"] * 4 + ["pending"] * 8)); g.js("void(Date.now=Date.vieja)")
+    comprueba("el tiempo que falta no cuenta el rato parada", g.js(f"/unos/.test({pie}.textContent) && !/ h/.test({pie}.textContent)"))
+    di(tarea("1", "done", ["done"]), tarea("2", "done", ["done"], ("a" * 11, None, "mp3"))); g.js("void gota.can.abre('cola',{tab:'todo'})"); g.espera(900)
+    p.locator(".pest label").nth(1).click(); g.espera(300); pedido.clear(); p.locator(".vista .pie .boton").click(); g.espera(300)
+    comprueba("quitar terminadas en Playlists respeta las sueltas", "remove" in pedido and "clear" not in pedido)
+    fallos_ = [1]; p.route("**/api/library", lambda r: r.abort() if fallos_ and fallos_.pop() else r.fulfill(json={"version": 2, "groups": [{"kind": "playlist", "id": "PLnueva", "title": "Nueva", "format": "mp3", "count": 0, "have": 0, "songs": []}]}))
+    dicho.update(version=dicho["version"] + 1, library=2); comprueba("si la biblioteca falla una vez, se vuelve a pedir", g.hasta("gota.estado.grupos.some(q=>q.id==='PLnueva')", 4)); p.unroute("**/api/library"); di(library=3); g.espera(400)
+    g.js("void gota.can.abre('lista',{id:'PLcar'})"); g.espera(500); g.js("void gota.can.abre('cola',{tab:'todo'})"); g.espera(500); g.js("void gota.can.abre('ajustes')"); g.espera(500)
+    p.route("**/api/inspect", lambda r: r.fulfill(json={"video": "a" * 11, "playlist": None, "bitrate": {"mp3": 190, "m4a": 130, "mp4": 2500}, "free": {"mp3": None, "m4a": None, "mp4": 10**12}, "single": {"title": "Una", "channel": "x", "seconds": 60, "gone": False}}))
+    g.js("void gota.boca.usa('https://youtu.be/aaaaaaaaaaa')"); g.hasta("!!document.querySelector('.vista .boton.lima')", 6); g.espera(500)
+    comprueba("sin el disco de ese formato: lo dice", g.js("/disco/.test(document.querySelector('.vista:last-child .mal:not([hidden])')?.textContent||'') && !/quedan/.test(document.querySelector('.vista:last-child .mal:not([hidden])').textContent)")); g.foto("sin-disco")
+    g.js("void gota.can.vuelve()"); g.espera(500); a = g.js("gota.can.actual.que"); g.js("void gota.can.vuelve()"); g.espera(500)
+    comprueba("descartar un enlace no se salta una pantalla al volver", a == "ajustes" and g.js("gota.can.actual.que") == "cola")
+    config = g.js("gota.estado.config"); fase = {"state": "working", "message": "Buscando una versión nueva…", "version": "2026.12.12", "own": True, "app": "1.0.1", "gotele": "9.9.9"}
+    p.route("**/api/settings", lambda r: r.fulfill(json={**config, "update": fase})); g.js("void gota.can.abre('ajustes')"); g.espera(900); fase = {**fase, "state": "idle", "message": "Ya tienes la última versión."}
+    comprueba("Ajustes abierto mientras se actualiza: se entera del final", g.hasta("/Ya tienes la última/.test(document.querySelector('.vista:last-child').textContent)", 4))
+    p.route("**/api/go_back", lambda r: r.fulfill(json={"ok": True})); p.route("**/api/new_gotele", lambda r: r.fulfill(json={"ok": True}))
+    comprueba("dice que hay un Gotele nuevo", g.js("/9\\.9\\.9/.test(document.querySelector('.vista:last-child').textContent)")); pedido.clear()
+    for t in ("Ver la versión nueva", "Volver a la incluida"):
+        b = p.locator(".vista .boton", has_text=t)
+        if b.count(): b.last.scroll_into_view_if_needed(); g.espera(200); g.foto("ajustes-" + t.split()[-1]); b.last.click(); g.espera(300)
+    comprueba("sus dos botones llegan al servidor", "new_gotele" in pedido and "go_back" in pedido)
+    g.js("void gota.can.abre('lista',{id:'single'})"); g.espera(700); p.route("**/api/media*", lambda r: r.abort()); g.js("void(gota.repro.repetir='no',gota.repro.aleatorio=false)"); p.locator(".fila[data-st=ok]").last.click(); g.espera(2200)
+    comprueba("si falla la última, el botón vuelve a Reproducir", g.js("document.querySelector('#m-play').getAttribute('aria-label')==='Reproducir'")); p.unroute("**/api/media*"); p.locator("#m-play").click(); comprueba("y suena a la primera", g.hasta("gota.repro.sonando", 4))
+    g.roto = False
+
+
 def ventana(g):
     p = g.p; ultima = lambda n: g.js(f"llamadas.filter(l=>l[0]==='{n}').at(-1)?.[1]"); cuantas = lambda n: g.js(f"llamadas.filter(l=>l[0]==='{n}').length")
     p.mouse.move(20, 20); p.mouse.move(24, 24); comprueba("fuera del aparato: el clic pasa", ultima("atravesar") is True); p.mouse.move(1120 * S, 800 * S); comprueba("dentro: no pasa", ultima("atravesar") is False)
@@ -227,9 +278,9 @@ def main():
         with sync_playwright() as pw:
             nav = pw.chromium.launch(channel="chromium", args=["--use-angle=gl-egl", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required", "--mute-audio"])
             g = Pagina(nav, "normal"); g.espera(400)
-            for paso in {0: (reproductor, biblioteca, perdida, enlaces, varios, descargas), 1: (reproductor, biblioteca, perdida), 2: (enlaces, varios, descargas), 3: ()}[PARTE]:
+            for paso in {0: (reproductor, biblioteca, perdida, enlaces, varios, descargas, tropiezos), 1: (reproductor, biblioteca, perdida), 2: (enlaces, varios, descargas), 3: (), 4: (tropiezos,)}[PARTE]:
                 print(f"{paso.__name__} ({time.time() - inicio:.0f} s)"); paso(g)
-            if PARTE in (1, 2):
+            if PARTE in (1, 2, 4):
                 nav.close(); return informe()
             print(f"ventana ({time.time() - inicio:.0f} s)"); ventana(Pagina(nav, "normal", escritorio=True))
             print(f"otras escenas ({time.time() - inicio:.0f} s)")

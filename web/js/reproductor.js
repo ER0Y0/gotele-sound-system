@@ -80,7 +80,7 @@ export function alterna() {
     if (!q.length) return false;
     return pon(repro.aleatorio ? q[Math.floor(Math.random() * q.length)] : q[0], g.id);
   }
-  if (medio.paused) toca(); else medio.pause();
+  if (medio.paused || medio.error) toca(); else medio.pause();
   return true;
 }
 export function siguiente(sola = false) {
@@ -125,7 +125,7 @@ function ficha() {
 }
 function posicion() { try { if (Number.isFinite(medio.duration)) ms?.setPositionState?.({duration: medio.duration, playbackRate: 1, position: Math.min(medio.currentTime, medio.duration)}); } catch {} }
 medio.addEventListener('seeked', posicion); medio.addEventListener('playing', () => { if (ms) ms.playbackState = 'playing'; posicion(); }); medio.addEventListener('pause', () => { if (ms) ms.playbackState = 'paused'; });
-if (ms) for (const [a, f] of Object.entries({play: () => medio.paused && alterna(), pause: () => medio.pause(), previoustrack: anterior, nexttrack: () => siguiente(), seekto: d => busca(d.seekTime), seekbackward: d => busca(medio.currentTime - (d.seekOffset || 10)), seekforward: d => busca(medio.currentTime + (d.seekOffset || 10)), stop: () => medio.pause()})) { try { ms.setActionHandler(a, f); } catch {} }
+if (ms) for (const [a, f] of Object.entries({play: () => (medio.paused || medio.error) && alterna(), pause: () => medio.pause(), previoustrack: anterior, nexttrack: () => siguiente(), seekto: d => busca(d.seekTime), seekbackward: d => busca(medio.currentTime - (d.seekOffset || 10)), seekforward: d => busca(medio.currentTime + (d.seekOffset || 10)), stop: () => medio.pause()})) { try { ms.setActionHandler(a, f); } catch {} }
 
 sigue.push(() => repro.sonando ? 2 : 0);
 /** Al abrir: vuelve a dejar puesta, en pausa, la canción de la última vez. */

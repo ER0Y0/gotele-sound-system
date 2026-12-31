@@ -3,7 +3,7 @@ import {Muelle, calma, cadaCuadro, despierta, duerme, dormido, recorre, reloj, s
 import {$, el, svg, icono, cambiaIcono, enlacesEn, manda, tope, recuerda, plural, SIN_SERVIDOR} from './js/util.js';
 import {Silueta, elipse, pastilla} from './js/formas.js';
 import {Liquido} from './js/liquido.js';
-import {deYoutube, estado, oye, emite, sondea, configura, haz, vivos, resumen, avance, cuenta, grupo, VIVO, caido} from './js/estado.js';
+import {biblioteca, deYoutube, estado, oye, emite, sondea, configura, haz, vivos, resumen, avance, cuenta, grupo, VIVO, caido} from './js/estado.js';
 import {repro, alterna, siguiente, anterior, busca, instante, duracion, ponVolumen, pon} from './js/reproductor.js';
 import {capa, pieza, coloca, mando, anima, foco, escala, alLienzo, rem, manejo} from './js/piel.js';
 import {lente} from './js/lente.js';
@@ -23,6 +23,7 @@ const ventana = {hay: !!E, tam: 'mediano', top: false,
   tamano(t) { ventana.tam = t; E?.tamano(t); }, delante(si) { ventana.top = si; E?.delante(si); },
   minimiza() { if (!E) return; recorre(150, t => { raiz.style.transform = `scale(${1 - t * .06}) translateY(${t * 2}%)`; }).then(() => { E.minimizar(); raiz.style.transform = ''; duerme(true); }); }};
 ventana.lee();
+addEventListener('focus', () => estado.listo && !estado.caido && biblioteca().catch(() => {}));      // puede haber vuelto el disco de la música
 addEventListener('focus', () => dormido() && !document.hidden && duerme(false)); addEventListener('pointermove', () => dormido() && !document.hidden && duerme(false)); addEventListener('keydown', () => dormido() && duerme(false), true);
 E?.alMinimizar?.(si => duerme(si));                      // por si la ventana llega a avisar
 
@@ -135,7 +136,7 @@ const boca = (() => {
   oye('cambio', antes => {
     const v = new Map((antes || []).map(j => [j.id, j]));
     for (const j of estado.jobs) {
-      const a = v.get(j.id); if (!a) continue; const ia = new Map(a.items.map(i => [i.id, i.status])), nuevas = j.items.filter(i => i.status === 'done' && ia.has(i.id) && ia.get(i.id) !== 'done').length, fin = VIVO.includes(a.status) && !VIVO.includes(j.status);
+      const a = v.get(j.id) || (estado.listo ? {status: 'queued', items: []} : null); if (!a) continue; const ia = new Map(a.items.map(i => [i.id, i.status])), nuevas = j.items.filter(i => i.status === 'done' && ia.has(i.id) && ia.get(i.id) !== 'done').length, fin = VIVO.includes(a.status) && !VIVO.includes(j.status);
       if (nuevas) { liquido.celebra(fin && j.status === 'done'); const i = estado.grupos.findIndex(g => g.id === j.key[1]), f = amp.frascos.find(f => f.b.grupo?.id === (j.key[1] || (j.format === 'mp4' ? 'video' : 'single'))); if (i >= 0 && f) f.v.pulsa((f.v.caja[0] + f.v.caja[2]) / 2, (f.v.caja[1] + f.v.caja[3]) / 2, .8); }
       if (fin && j.status === 'blocked') aviso(deYoutube(j) ? `${j.message} Espera un rato y pulsa Seguir descargando. Si se repite, pon la pausa larga en Ajustes.` : `${j.message} Cuando lo arregles, pulsa Seguir descargando.`, {mal: true, ms: 14000});
       else if (fin && j.status === 'error') aviso(`${j.title}: ${j.message}`, {mal: true, ms: 9000});

@@ -3,7 +3,8 @@ import {pide, manda, SIN_SERVIDOR, recuerda} from './util.js';
 
 const oyentes = {};
 export const oye = (ev, fn) => (oyentes[ev] ||= []).push(fn);
-export const emite = (ev, ...a) => oyentes[ev]?.forEach(f => f(...a));
+/** Si uno falla, los demás se enteran igual, y el fallo queda en la consola en vez de parecer que se ha parado el servidor. */
+export const emite = (ev, ...a) => oyentes[ev]?.forEach(f => { try { f(...a); } catch (e) { console.error(e); } });
 
 export const estado = {version: 0, jobs: [], library: null, grupos: [], config: null, caido: false, listo: false};
 export const VIVO = ['queued', 'running'];
@@ -22,12 +23,12 @@ export async function sondea() {
       const s = await pide('state?since=' + estado.version);
       if (estado.caido) { estado.caido = false; emite('caido', false); }
       if (s.jobs) {
+        if (s.library !== estado.library) { await biblioteca(); estado.library = s.library; }      // si falla, la versión sigue siendo la de antes y se vuelve a pedir
         const antes = estado.jobs; estado.version = s.version; estado.jobs = s.jobs;
-        if (s.library !== estado.library) { estado.library = s.library; await biblioteca(); }
         for (const j of s.jobs) if (!j.items.length) j.title = titulos.get(j.id) || grupo(j.key[1])?.title || sabidas.get(j.key[0])?.title || (/^Leyendo/.test(j.title) && j.status !== 'running' ? j.key[1] ? 'Playlist' : 'Canción sin leer todavía' : j.title);
         emite('cambio', antes);
       }
-      if (!estado.listo) { estado.listo = true; emite('cambio', []); }
+      if (!estado.listo) { estado.listo = true; emite('cambio', estado.jobs); }
     } catch (e) { if (!estado.caido) { estado.caido = true; emite('caido', true); } }
     enCurso = false;
   }
@@ -41,13 +42,13 @@ export async function biblioteca() {
 export async function configura(datos) {
   estado.config = datos ? await manda('settings', datos) : await pide('settings'); emite('config'); return estado.config;
 }
-export async function haz(ruta, datos) { const r = await manda(ruta, datos); sondea(); return r; }
+export async function haz(ruta, datos) { const r = await manda(ruta, datos), j = ruta === 'retry' && estado.jobs.find(j => j.id === datos.id); if (j) j.status = 'queued'; sondea(); return r; }      // en cola: si vuelve a fallar al instante, se nota el cambio
 export const caido = () => { estado.caido = true; emite('caido', true); };
 export {SIN_SERVIDOR, recuerda};
 
 /* ---------- deducciones ---------- */
 /** Una parada puede ser cosa de YouTube o de este ordenador (disco lleno, carpeta que no está). */
-export const deYoutube = j => /YouTube/.test(j.message);
+export const deYoutube = j => /^YouTube/.test(j.message);
 export const vivos = () => estado.jobs.filter(j => VIVO.includes(j.status));
 export const grupo = id => estado.grupos.find(g => g.id === id);
 export const tareaDe = g => g?.kind === 'playlist' ? [...estado.jobs].reverse().find(j => j.key[1] === g.id) : null;

@@ -116,7 +116,7 @@ export function lente(geo, liquido, {abre, enGrande}) {
       tiempo.textContent = ''; pinta(null); v.nivel.a(.5); v.borbotea = 0; titulos.setAttribute('aria-label', titulo.textContent);
     }
     A.ver.a(modo === 'musica' ? 1 : 0); aro.setAttribute('aria-disabled', modo !== 'musica'); aro.tabIndex = modo === 'musica' ? 0 : -1;
-    const m = mandos, son = repro.sonando || (!repro.medio.paused && !!repro.pista); cambiaIcono(m.play.b, son ? 'pausa' : 'play'); m.play.b.setAttribute('aria-label', son ? 'Pausa' : 'Reproducir'); m.play.b.title = son ? 'Pausa' : 'Reproducir'; m.play.g.vivo.a(repro.sonando ? 1 : 0);
+    const m = mandos, son = repro.sonando || (!repro.medio.paused && !repro.medio.error && !!repro.pista); cambiaIcono(m.play.b, son ? 'pausa' : 'play'); m.play.b.setAttribute('aria-label', son ? 'Pausa' : 'Reproducir'); m.play.b.title = son ? 'Pausa' : 'Reproducir'; m.play.g.vivo.a(repro.sonando ? 1 : 0);
     m.aleatorio.b.setAttribute('aria-pressed', repro.aleatorio); m.aleatorio.g.vivo.a(repro.aleatorio ? .8 : 0); m.aleatorio.b.title = repro.aleatorio ? 'Aleatorio: activado' : 'Aleatorio';
     const r = repro.repetir, tx = {no: 'Repetir: no', lista: 'Repetir: la lista', una: 'Repetir: esta canción'}[r]; cambiaIcono(m.repetir.b, r === 'una' ? 'repetir1' : 'repetir'); m.repetir.b.setAttribute('aria-pressed', r !== 'no'); m.repetir.b.setAttribute('aria-label', tx); m.repetir.b.title = tx; m.repetir.g.vivo.a(r !== 'no' ? .8 : 0);
     const vid = modo === 'musica' && esVideo(repro.pista); if (vid) m.grande.b.hidden = false; m.grande.g.ver.a(vid ? 1 : 0); m.grande.b.disabled = !vid;
