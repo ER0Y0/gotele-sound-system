@@ -6,6 +6,7 @@ const path = require('path'), fs = require('fs');
 const RATIO = 1200 / 750, WIDTHS = {pequeno: 960, mediano: 1200, grande: 1500};
 const HOME = path.join(process.resourcesPath, 'programa');
 const LINUX = process.platform === 'linux', MAC = process.platform === 'darwin';
+const COSMIC = LINUX && /\bcosmic\b/i.test(process.env.XDG_CURRENT_DESKTOP || process.env.XDG_SESSION_DESKTOP || '');  // Pop!_OS
 const DATA = process.env.MUSICA_DATA || (LINUX ? path.join(process.env.XDG_DATA_HOME || path.join(app.getPath('home'), '.local/share'), 'gotele-sound-system')
   : MAC ? path.join(app.getPath('appData'), 'Gotele Sound System')
   : path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'Gota'));  // the first name: kept so nobody loses their library
@@ -74,10 +75,11 @@ async function open() {
 }
 
 const mine = fn => (e, ...args) => { if (win && e.sender === win.webContents) return fn(...args); };
-// Linux cannot let the mouse through and still follow it, so there the window is cut to the shape of the device
+// Linux cannot let the mouse through and still follow it, so there the window is cut to the shape of the device.
+// COSMIC paints black what is cut away (pop-os/cosmic-comp#677): left whole, it is transparent, although it keeps the clicks
 let shape = [];
 const cut = () => {
-  if (!LINUX || !shape.length) return; const k = win.getBounds().width / 600;
+  if (!LINUX || COSMIC || !shape.length) return; const k = win.getBounds().width / 600;
   win.setShape(shape.map(([x, y, w, h]) => { const l = Math.floor(x * k), t = Math.floor(y * k); return {x: l, y: t, width: Math.ceil((x + w) * k) - l, height: Math.ceil((y + h) * k) - t}; }));
 };
 ipcMain.on('forma', mine(rects => {
