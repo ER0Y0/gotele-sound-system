@@ -148,7 +148,7 @@ def enlaces(g):
     for texto, codigo, cuerpo in (("privada", 502, "Este vídeo es privado."), ("sin conexión", 502, "Ha fallado la conexión a internet.")):
         p.route("**/api/inspect", lambda r, _, c=codigo, t=cuerpo: r.fulfill(status=c, json={"error": t})); g.js("void gota.boca.usa('https://youtu.be/aaaaaaaaaaa')")
         comprueba("enlace con fallo: " + texto, g.hasta(f"document.querySelector('.vista .mal')?.textContent==={cuerpo!r}")); g.foto("fallo-" + texto.split()[0]); p.unroute("**/api/inspect")
-    g.js("void navigator.clipboard.writeText('https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLverano')"); p.locator("body").click(position={"x": 5, "y": 5}); p.keyboard.press("Control+v")
+    g.js("void navigator.clipboard.writeText('https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLverano')"); p.locator("body").click(position={"x": 5, "y": 5}); p.keyboard.press("ControlOrMeta+v")
     comprueba("Ctrl+V: encuentra el enlace", g.hasta("!!document.querySelector('.vista .boton.lima')", 9)); g.espera(600); p.locator(".vista .tubito label").nth(1).click(); g.espera(200); g.foto("enlace")
     comprueba("se puede elegir la playlist entera", g.js("/26 canciones/.test(document.querySelector('.centro').textContent)"))
     a = g.js("gota.estado.formato"); p.locator("#formato button").nth(1).click(); comprueba("formato: cambia el cálculo", g.hasta("/en M4A/.test(document.querySelector('.centro').textContent)")); p.locator("#formato button").nth(0).click()
@@ -253,6 +253,8 @@ def tropiezos(g):
     p.locator("#placa .boton", has_text="Hecho").click(); g.espera(900); comprueba("al salir, vuelve a tu música", g.js("!gota.placa.visible && document.querySelector('#placa').hidden && !document.querySelector('[inert]')"))
     recarga(); g.espera(2600); comprueba("no repite el aviso de la misma versión", g.js("!gota.placa.visible"))
     fase = {**fase, "gotele": "9.9.10", "windows": False}; recarga(); comprueba("de la siguiente sí avisa", g.hasta("gota.placa.visible", 6)); comprueba("en Linux no habla del .zip", g.js(f"!/zip|Extraer/.test({vista}.textContent)")); g.foto("novedad-linux")
+    p.locator("#placa .boton", has_text="Ahora no").click(); g.espera(900)
+    fase = {**fase, "gotele": "9.9.11", "mac": True}; recarga(); comprueba("en Mac habla del .dmg", g.hasta("gota.placa.visible", 6) and g.js(f"/dmg/.test({vista}.textContent)&&!/zip|deb/.test({vista}.textContent)")); g.foto("novedad-mac")
     p.locator("#placa .boton", has_text="Ahora no").click(); g.espera(900)
     g.js("void gota.can.abre('lista',{id:'single'})"); g.espera(700); p.route("**/api/media*", lambda r: r.abort()); g.js("void(gota.repro.repetir='no',gota.repro.aleatorio=false)"); p.locator(".fila[data-st=ok]").last.click(); g.espera(2200)
     comprueba("si falla la última, el botón vuelve a Reproducir", g.js("document.querySelector('#m-play').getAttribute('aria-label')==='Reproducir'")); p.unroute("**/api/media*"); p.locator("#m-play").click(); comprueba("y suena a la primera", g.hasta("gota.repro.sonando", 4))

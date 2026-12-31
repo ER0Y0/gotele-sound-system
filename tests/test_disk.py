@@ -181,8 +181,8 @@ def test_a_missing_disk_for_videos_does_not_hold_the_songs(tmp_path):
     assert [wait(e, i)["status"] for i in ids] == ["done", "blocked", "done"]
 
 
-@pytest.mark.parametrize("folder", ["/media/ana/USB", "/run/media/ana/USB", "/mnt/usb"])
-def test_on_linux_an_unplugged_disk_is_not_made_up(tmp_path, folder):
+@pytest.mark.parametrize("folder", ["/media/ana/USB", "/run/media/ana/USB", "/mnt/usb", "/Volumes/USB"])
+def test_on_linux_and_mac_an_unplugged_disk_is_not_made_up(tmp_path, folder):
     from pathlib import PurePosixPath
     class Unplugged(PurePosixPath):
         def is_dir(self):

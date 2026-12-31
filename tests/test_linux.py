@@ -9,6 +9,7 @@ import desktop, youtube
 @pytest.fixture
 def linux(monkeypatch):
     monkeypatch.setattr(desktop, "NATIVE", False)
+    monkeypatch.setattr(desktop, "MAC", False)
     monkeypatch.setattr(desktop, "WSL", False)
     monkeypatch.setattr(desktop, "WINDOWS_PATHS", False)
 

@@ -10,6 +10,8 @@ Un reproductor como los que en el 2000 imaginaban para el futuro. Pegas un enlac
 
 **[Descargar para Ubuntu y Debian](https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Linux.deb)** (268 MB, beta)
 
+**[Descargar para Mac](https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Mac.dmg)** (chip de Apple, beta)
+
 *[Read this in English](#in-english)*
 
 ## Qué hace
@@ -67,7 +69,15 @@ Para ordenadores de 64 bits (x86), con Ubuntu 22.04 o Debian 12 en adelante.
 
 Para quitarlo: `sudo apt remove gotele-sound-system`. Tu música no se toca.
 
-### En los dos
+### En Mac (beta)
+
+Para Mac con chip de Apple (M1 o posterior) y macOS 13 en adelante.
+
+1. Descarga [`Gotele-Sound-System-Mac.dmg`](https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Mac.dmg), ábrelo y arrastra **Gotele Sound System** a **Aplicaciones**.
+2. Ábrelo. La primera vez macOS lo bloquea, porque el programa no tiene una firma de pago.
+3. Ve a **Ajustes del Sistema > Privacidad y seguridad**, baja hasta el aviso sobre Gotele y pulsa **Abrir igualmente**.
+
+### En todos
 
 Al abrirse, Gotele pregunta a PyPI y a GitHub si hay versiones nuevas. La de yt-dlp, el programa que descarga, la instala solo unos días después de salir; la suya te la anuncia al abrirse, con los pasos para cambiarla. Se apaga en **Ajustes**, en «Actualizar al abrir».
 
@@ -89,7 +99,7 @@ uv run pytest          # las pruebas
 uv run --script dev/revisar.py     # recorre la interfaz en un navegador
 ```
 
-El programa de Windows se monta con [`windows/empaquetar.sh`](windows/empaquetar.sh), y el paquete de Ubuntu y Debian con [`linux/empaquetar.sh`](linux/empaquetar.sh).
+El programa de Windows se monta con [`windows/empaquetar.sh`](windows/empaquetar.sh), y el paquete de Ubuntu y Debian con [`linux/empaquetar.sh`](linux/empaquetar.sh). El de Mac, con [`mac/empaquetar.sh`](mac/empaquetar.sh), que solo funciona en un Mac.
 
 ## Uso responsable
 
