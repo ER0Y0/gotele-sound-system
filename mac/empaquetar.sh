@@ -1,12 +1,11 @@
 #!/bin/bash
 # Builds "dist/Gotele Sound System.app" and, with "dmg", dist/Gotele-Sound-System-Mac.dmg. Apple Silicon only. Has to run on a Mac.
-# PIEZAS: folder with electron-*-darwin-arm64.zip, python.tgz (python-build-standalone, aarch64-apple-darwin, install_only_stripped),
-#         deno-aarch64-apple-darwin.zip, and ffmpeg.zip and ffprobe.zip (https://ffmpeg.martin-riedl.de, macOS arm64, release)
 # FIRMA: identity to sign with. Without it the app is signed "ad hoc": it works, but macOS asks for permission the first time.
 set -e
 cd "$(dirname "$0")/.."
-V=${V:-1.0.0}; PIEZAS=${PIEZAS:?}; FIRMA=${FIRMA:--}; N="Gotele Sound System"; ID=io.github.er0y0.gotele-sound-system
+V=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml); PIEZAS=$PWD/data/piezas/mac; FIRMA=${FIRMA:--}; N="Gotele Sound System"; ID=io.github.er0y0.gotele-sound-system
 A="$PWD/dist/$N.app"; C="$A/Contents"; P="$C/Resources/programa"; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+dev/piezas.sh mac
 rm -rf "$A"; mkdir -p dist
 ditto -xk "$PIEZAS"/electron-*-darwin-arm64.zip "$T"; mv "$T/Electron.app" "$A"
 mkdir -p "$P/bin" "$C/Resources/app"; rm -f "$C/Resources/default_app.asar"
@@ -39,11 +38,14 @@ iconutil -c icns "$S" -o "$C/Resources/gotele.icns"; rm -f "$C/Resources/electro
 
 # --- the program and its tools
 cp ./*.py "$P/"; cp -r web "$P/web"; cp escritorio/* "$C/Resources/app/"
-tar -xzf "$PIEZAS/python.tgz" -C "$P"
+tar -xzf "$PIEZAS"/cpython-*.tar.gz -C "$P"
 for z in deno-aarch64-apple-darwin ffmpeg ffprobe; do ditto -xk "$PIEZAS/$z.zip" "$P/bin"; done
 chmod 755 "$P/bin/"{deno,ffmpeg,ffprobe}
+cp LICENSE "$C/Resources/Gotele-LICENSE.txt"; cp windows/Deno-LICENSE.txt "$P/bin/"
+FF=$(grep -oE '_[0-9.]+/ffmpeg.zip' mac/piezas.txt | tr -d _ | cut -d/ -f1); sed "s/{VERSION}/$V/; s/{FFMPEG}/$FF/" mac/LEEME.txt > "$T/LEEME.txt"
 PV=$(basename "$(ls -d "$P"/python/lib/python3.*)"); L="$P/python/lib/$PV"
-uv pip install -q --python-platform aarch64-apple-darwin --python-version "${PV#python}" --only-binary :all: --target "$L/site-packages" 'yt-dlp[default]' pip
+uv export -q --locked --no-dev --group package --no-emit-project -o "$PWD/data/deps-mac.txt"      # the same versions, with their sums, that the tests ran with
+uv pip install -q --require-hashes --python-platform aarch64-apple-darwin --python-version "${PV#python}" --only-binary :all: --target "$L/site-packages" -r data/deps-mac.txt
 rm -rf "$L/site-packages/bin" "$P/python/share" "$P/python/include" "$P/python/lib/"{tcl*,tk*,itcl*,thread*,pkgconfig,libtcl*,libtk*} "$L/"{idlelib,tkinter,turtledemo,ensurepip} "$L/lib-dynload/"_tkinter*
 "$P/python/bin/python3" -m compileall -q --invalidation-mode unchecked-hash -s "$P" "$L" "$P"/*.py || true
 
@@ -55,6 +57,6 @@ find "$P" -type f \( -perm +111 -o -name '*.so' -o -name '*.dylib' \) -print0 | 
 codesign "${O[@]}" --deep "$A"; codesign --verify --deep --strict "$A" && echo "firma correcta ($FIRMA)"
 du -sh "$A"
 if [ "$1" = dmg ]; then
-  D="$T/dmg"; mkdir "$D"; ditto "$A" "$D/$N.app"; ln -s /Applications "$D/Aplicaciones"; cp mac/LEEME.txt "$D/LEEME.txt"
+  D="$T/dmg"; mkdir "$D"; ditto "$A" "$D/$N.app"; ln -s /Applications "$D/Aplicaciones"; cp "$T/LEEME.txt" "$D/LEEME.txt"
   hdiutil create -quiet -ov -format ULFO -fs HFS+ -volname "$N" -srcfolder "$D" dist/Gotele-Sound-System-Mac.dmg; ls -la dist/*.dmg
 fi

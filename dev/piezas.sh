@@ -6,7 +6,7 @@ while read -r sum url; do
   case $sum in \#*|"") continue;; esac
   f="$D/${url##*/}"
   [ -f "$f" ] || { echo "downloading ${url##*/}"; curl -fsSL --retry 3 -o "$f.part" "$url"; mv "$f.part" "$f"; }
-  echo "$sum  $f" | sha256sum -c --quiet || { echo "$f is not the expected file. Delete it and try again." >&2; exit 1; }
+  [ "$(sha256sum "$f" | cut -d" " -f1)" = "$sum" ] || { echo "$f is not the expected file. Delete it and try again." >&2; exit 1; }
 done < "$1/piezas.txt"
 for f in "$D"/*; do  # the packages take them by pattern: an old one could slip in
   grep -qF "/${f##*/}" "$1/piezas.txt" || { echo "$f is not in $1/piezas.txt. Take it out of there." >&2; exit 1; }

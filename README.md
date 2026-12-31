@@ -10,6 +10,8 @@ Un reproductor como los que en el 2000 imaginaban para el futuro. Pegas un enlac
 
 **[Descargar para Ubuntu y Debian](https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Linux.deb)** (268 MB, beta)
 
+**[Descargar para Mac](https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Mac.dmg)** (chip de Apple, beta)
+
 *[Read this in English](#in-english)*
 
 ## Qué hace
@@ -71,7 +73,7 @@ Para quitarlo: `sudo apt remove gotele-sound-system`. Tu música no se toca.
 
 Para Mac con chip de Apple (M1 o posterior) y macOS 13 en adelante.
 
-1. Abre `Gotele-Sound-System-Mac.dmg` y arrastra **Gotele Sound System** a **Aplicaciones**.
+1. Descarga [`Gotele-Sound-System-Mac.dmg`](https://github.com/ER0Y0/gotele-sound-system/releases/latest/download/Gotele-Sound-System-Mac.dmg), ábrelo y arrastra **Gotele Sound System** a **Aplicaciones**.
 2. Ábrelo. La primera vez macOS lo bloquea, porque el programa no tiene una firma de pago.
 3. Ve a **Ajustes del Sistema > Privacidad y seguridad**, baja hasta el aviso sobre Gotele y pulsa **Abrir igualmente**.
 
